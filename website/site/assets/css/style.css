@@ -475,3 +475,6 @@ footer pre { font-family: var(--mono); }
 .runline b { letter-spacing: .01em; padding-left: 1px; }
 .legend-hollow .s.e { letter-spacing: .02em; }
 .echo-meter .big { letter-spacing: -.02em; }
+.nav { align-items: center; }
+.nav a.gh { display: inline-flex; align-items: center; padding: 4px 0 4px 4px; color: var(--text-2); border: 0; }
+.nav a.gh:hover { color: var(--text); }
