@@ -15,7 +15,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.13-3776ab">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/code-MIT-green"></a>
   <a href="https://creativecommons.org/licenses/by/4.0/"><img alt="Data: CC BY 4.0" src="https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey"></a>
-  <a href="https://github.com/OliverHennhoefer/hollow-bench/actions/workflows/pages.yml"><img alt="Site" src="https://github.com/OliverHennhoefer/hollow-bench/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/OliverHennhoefer/hollow-bench/actions/workflows/pages.yml"><img alt="Site build" src="https://img.shields.io/github/actions/workflow/status/OliverHennhoefer/hollow-bench/pages.yml?branch=main&label=site"></a>
 </p>
 
 ---
