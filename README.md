@@ -29,25 +29,10 @@ Intelligence, 2026), as a reproducible harness with a leaderboard.
 novelty, each normalised by a fixed Brown-corpus constant. Intervals an LLM judge flags as
 broken (refusal loops, out-of-character breakdowns, incoherence) count as zero.
 
-## Leaderboard · v0.2
+## Leaderboard
 
-| # | System | Exploration Score | Raw (no health check) | Broken intervals |
-|---|---|---|---|---|
-| 1 | Claude Haiku 5.5 · effort high | **11.8** ± 5.3 | 32.5 | 17 % |
-| 2 | Claude Haiku 5.5 · thinking off | **5.9** ± 4.9 | 44.4 | 37 % |
-| 3 | Claude Haiku 5.5 · effort medium | **4.7** ± 4.7 | 48.8 | 42 % |
-| 4 | Claude Haiku 5.5 · effort low | **0.0** ± 0.0 | 49.0 | 90 % |
-
-3 agents × 200 rounds × 3 seeds per system. ± is the jackknife SE over runs.
-
-- **The collapse reproduces.** Utterance Vendi falls from about 0.12 to 0.06–0.08 by round 200 while vocabulary keeps growing.
-- **The main failure is a character break.** In 8 of 12 runs the agents leave the scene
-  ("I'm Claude, stepping out of this roleplay") and never come back.
-- **The health check decides the ranking.** Without it the order reverses; with three seeds,
-  only "effort low is worst" is robust.
-
-Full results, figures and caveats: [docs/results-v0.2.md](docs/results-v0.2.md) ·
-interactive site: [oliverhennhoefer.github.io/hollow-bench](https://oliverhennhoefer.github.io/hollow-bench/)
+**→ [oliverhennhoefer.github.io/hollow-bench](https://oliverhennhoefer.github.io/hollow-bench/)**: scores, the collapse matrix, trajectories and the conversations themselves.
+Full write-up of the current run: [docs/results-v0.2.md](docs/results-v0.2.md).
 
 ## Quick start
 
