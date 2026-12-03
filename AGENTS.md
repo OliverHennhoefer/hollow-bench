@@ -64,7 +64,7 @@ Add a variant under `test_models.variants` (or a new provider in `hollowbench/ll
 
 ```bash
 cd website
-python scripts/build_data.py --results ../results --version v0.2 --status final
+python scripts/build_data.py --results ../results --version v0.2 --status final --featured haiku-5.5-high/1
 python scripts/build_pages.py
 cd site && python -m http.server 8000
 ```

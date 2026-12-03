@@ -35,7 +35,7 @@ jobs:
       # RESULTS_DIR (e.g. ../results) to rebuild it from results/ on every deploy.
       - name: Rebuild data from results (optional)
         if: ${{ vars.RESULTS_DIR != '' }}
-        run: python scripts/build_data.py --results "${{ vars.RESULTS_DIR }}" --version "${{ vars.DATA_VERSION || 'v0.2' }}" --status final
+        run: python scripts/build_data.py --results "${{ vars.RESULTS_DIR }}" --version "${{ vars.DATA_VERSION || 'v0.2' }}" --status final --featured "${{ vars.FEATURED_RUN || 'haiku-5.5-high/1' }}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
