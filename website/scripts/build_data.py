@@ -233,6 +233,9 @@ def main(a):
             "ci": m.get("exploration_score_ci"),
             "loo": m.get("exploration_score_loo"),
             "raw": m.get("exploration_score_raw"),
+            # single-seed systems: same formula without the cross-run term; shown, never ranked
+            "prov": m.get("exploration_score_provisional"),
+            "prov_raw": m.get("exploration_score_provisional_raw"),
             "components": comps,
             "n_runs": m.get("n_runs", len(runs)),
             "drift_late": first(m.get("drift_late")),
@@ -291,9 +294,15 @@ def main(a):
             "runs": per_run,
         }
     traj["interval_rounds"] = interval
-    board.sort(key=lambda r: -(r["score"] if r["score"] is not None else -1e9))
-    for i, r in enumerate(board, 1):
-        r["rank"] = i
+    def scored(r):
+        v = r["score"]
+        return isinstance(v, (int, float)) and math.isfinite(v)
+
+    board.sort(key=lambda r: -(r["score"] if scored(r) else -1e9))
+    rank = 0
+    for r in board:  # unscored systems (e.g. a single seed, NaN score) stay unranked
+        rank += scored(r)
+        r["rank"] = rank if scored(r) else None
 
     validation = None
     vp = res / "embedder_validation.json"

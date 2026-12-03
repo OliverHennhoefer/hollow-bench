@@ -38,3 +38,4 @@ nohup.out
 
 # Resume scratch files
 memvec_*.npz
+results/.metrics_cache/

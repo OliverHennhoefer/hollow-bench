@@ -43,15 +43,17 @@ const COLS = [
 ];
 
 function scoreOf(r) { return state.health === "on" ? r.score : r.raw; }
+function provOf(r) { return state.health === "on" ? r.prov : r.prov_raw; }
 
 function drawLeaderboard() {
   const rows = board.map(r => ({ ...r, _s: scoreOf(r) }));
   const ranked = rows.slice().sort((a, b) => (b._s ?? -1) - (a._s ?? -1));
-  ranked.forEach((r, i) => { r._rank = i + 1; });
+  let k = 0;
+  ranked.forEach(r => { r._rank = isNum(r._s) ? ++k : null; });
   let list = ranked;
   if (state.sort && state.sort !== "score") list = ranked.slice().sort((a, b) => state.sortDir * ((a[state.sort] ?? -1e9) - (b[state.sort] ?? -1e9)));
   if (state.sort === "score" && state.sortDir === 1) list = ranked.slice().reverse();
-  const max = Math.max(...rows.map(r => Math.max(r.score ?? 0, r.raw ?? 0) + (r.se ?? 0))) * 1.08 || 1;
+  const max = Math.max(...rows.map(r => Math.max(r.score ?? 0, r.raw ?? 0, r.prov_raw ?? 0) + (r.se ?? 0))) * 1.08 || 1;
 
   const thead = el("thead", {}, el("tr", {}, COLS.map(c => {
     const th = el("th", { class: c.cls || "", scope: "col" });
@@ -64,13 +66,19 @@ function drawLeaderboard() {
   const tbody = el("tbody");
   for (const r of list) {
     const tr = el("tr");
-    tr.append(el("td", { class: "l rank" }, String(r._rank)));
+    tr.append(el("td", { class: "l rank" }, r._rank == null ? "–" : String(r._rank)));
     tr.append(el("td", { class: "shell" }, shell(r._s)));
     const variant = r.label.split("·");
     const seeds = isNum(r.n_runs) ? `${r.n_runs} seed${r.n_runs === 1 ? "" : "s"}` : "";
     const sub = [variant.slice(1).join("·").trim(), seeds].filter(Boolean).join(" · ");
     tr.append(el("td", { class: "l sys" }, variant[0].trim(), sub ? el("small", {}, sub) : null));
-    tr.append(el("td", {}, el("span", { class: "score num" }, fmt(r._s, 1)), el("small", { class: "num" }, isNum(r.se) && state.health === "on" ? "±" + fmt(r.se, 1) : "")));
+    if (!isNum(r._s)) {
+      const p = provOf(r);
+      tr.append(el("td", { class: "unranked", title: "Provisional: one complete seed, so no cross-run term and no error bar. Not ranked." },
+        isNum(p) ? el("span", { class: "score num" }, fmt(p, 1)) : null,
+        el("small", {}, isNum(p) ? `provisional · n=${r.n_runs ?? "?"}` : `unranked · n=${r.n_runs ?? "?"}`)));
+    }
+    else tr.append(el("td", {}, el("span", { class: "score num" }, fmt(r._s, 1)), el("small", { class: "num" }, isNum(r.se) && state.health === "on" ? "±" + fmt(r.se, 1) : "")));
     tr.append(el("td", { class: "bar" }, scoreBar(r, max)));
     for (const c of COLS.slice(5)) {
       const td = el("td", { class: "num" + (c.k === "broken_rate" && r.broken_rate > 0.1 ? " flag-broken" : "") }, c.f(r[c.k]));
@@ -82,6 +90,8 @@ function drawLeaderboard() {
 }
 
 function shell(score) {
+  if (!isNum(score)) return svg("svg", { width: 30, height: 30, viewBox: "0 0 30 30", "aria-hidden": "true" },
+    svg("circle", { cx: 15, cy: 15, r: 13, fill: "none", stroke: "#1d1d1f", "stroke-opacity": 0.3, "stroke-dasharray": "2 3" }));
   const R = 13, a = Math.max(0, Math.min(1, (score ?? 0) / 100));
   return svg("svg", { width: 30, height: 30, viewBox: "0 0 30 30", "aria-hidden": "true" },
     svg("circle", { cx: 15, cy: 15, r: R, fill: "none", stroke: "#1d1d1f", "stroke-opacity": 0.45 }),
@@ -93,6 +103,15 @@ function scoreBar(r, max) {
   const s = scoreOf(r);
   const g = svg("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
   g.append(svg("rect", { x: 0, y: 7, width: W, height: 8, fill: "var(--surface-2)" }));
+  if (!isNum(s)) {
+    const p = provOf(r);
+    if (isNum(p)) {
+      g.append(svg("rect", { x: 0.5, y: 7.5, width: Math.max(1, X(p)), height: 7, fill: "none", stroke: r.color, "stroke-dasharray": "3 2" }));
+      if (state.health === "on" && isNum(r.prov_raw) && r.prov_raw - r.prov > 0.05)
+        g.append(svg("line", { x1: X(r.prov_raw), x2: X(r.prov_raw), y1: 2, y2: 20, stroke: "var(--critical)", "stroke-width": 2, "stroke-opacity": 0.6 }));
+    }
+    return g;
+  }
   g.append(svg("rect", { x: 0, y: 7, width: Math.max(0, X(s)), height: 8, fill: r.color, rx: 0 }));
   if (state.health === "on" && isNum(r.se)) {
     const a = X(Math.max(0, s - r.se)), b = X(s + r.se);

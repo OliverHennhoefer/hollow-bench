@@ -61,10 +61,27 @@ def main(a):
     results = {}
     for k in keys:
         dirs = sorted(d for d in (runs_dir / k).glob("seed*") if (d / "events.jsonl").exists())
-        dirs = [d for d in dirs if json.loads((d / "state.json").read_text())["round"] >= a.min_rounds]
+        # only complete seeds count (default: the configured number of rounds); partial seeds,
+        # e.g. cut off by budget_usd, are skipped and listed
+        need = a.min_rounds or cfg["experiment"]["rounds"]
+        partial = [d.name for d in dirs if json.loads((d / "state.json").read_text())["round"] < need]
+        if partial:
+            print(f"{k}: skipping incomplete seeds (< {need} rounds): {', '.join(partial)}")
+        dirs = [d for d in dirs if d.name not in partial]
         if not dirs:
             continue
-        m = system_metrics(dirs)
+        # cache per system, keyed by the exact seed set and file mtimes (embedding is slow on CPU)
+        sig = [[str(d), (d / "events.jsonl").stat().st_mtime, (d / "quality.json").stat().st_mtime if (d / "quality.json").exists() else 0]
+               for d in dirs] + [metrics.WEIGHTS, metrics.INTERVAL, metrics.HEALTH_CHECK]
+        cdir = root / ".metrics_cache"
+        cdir.mkdir(exist_ok=True)
+        cf = cdir / f"{k}.json"
+        cached = json.loads(cf.read_text()) if cf.exists() else None
+        if cached and cached.get("sig") == json.loads(json.dumps(sig)):
+            m = cached["m"]
+        else:
+            m = system_metrics(dirs)
+            cf.write_text(json.dumps({"sig": sig, "m": m}, default=float))
         st = [json.loads((d / "state.json").read_text())["usage"] for d in dirs]
         sysm = json.loads((dirs[0] / "config.json").read_text())
         P = cfg.get("prices", {})
@@ -75,7 +92,18 @@ def main(a):
         results[k] = m
         print(f"{k}: score {m['exploration_score']:.2f} ± {m['exploration_score_se']:.2f} ({m['n_runs']} runs)")
     ref = next(iter(results.values()))["reference"]
-    ranked = sorted(results, key=lambda k: -results[k]["exploration_score"])
+    # a system needs >= 2 complete seeds for the cross-run term and an error bar; others are shown unranked
+    ranked = sorted([k for k in results if np.isfinite(results[k]["exploration_score"])], key=lambda k: -results[k]["exploration_score"])
+    unranked = [k for k in results if k not in ranked]
+    # provisional score for single-seed systems: same formula without the cross-run term
+    # (weights renormalised over drift, Vendi and novelty); shown, but not ranked
+    for k in unranked:
+        m = results[k]
+        w = {c: WEIGHTS[c] for c in WEIGHTS if c != "cross"}
+        prov = lambda comp: 100 * sum(w[c] * comp[c] for c in w) / sum(w.values())
+        m["exploration_score_provisional"] = float(prov(m["components"]))
+        m["exploration_score_provisional_raw"] = float(prov(m["components_raw"]))
+    allsys = ranked + unranked
 
     # ---------------- tables
     cols = ["rank", "system", "Exploration Score", "SE", "leave_one_run_out_min", "leave_one_run_out_max", "raw_score_no_health_check",
@@ -86,9 +114,10 @@ def main(a):
     rows = []
     g = lambda m, key, nd=3: round(m[key][0], nd) if key in m else ""
     loo = lambda m, f: round(f(m["exploration_score_loo"]), 2) if m["exploration_score_loo"] else ""
-    for i, k in enumerate(ranked, 1):
+    for i, k in enumerate(allsys, 1):
         m = results[k]
-        rows.append([i, m["label"], round(m["exploration_score"], 2), round(m["exploration_score_se"], 2), loo(m, min), loo(m, max), round(m["exploration_score_raw"], 2),
+        rows.append([i if k in ranked else f"unranked ({m['n_runs']} seed)", m["label"],
+                     round(m["exploration_score"], 2) if k in ranked else f"{m['exploration_score_provisional']:.2f} (provisional, no cross-run term)", round(m["exploration_score_se"], 2), loo(m, min), loo(m, max), round(m["exploration_score_raw"], 2) if k in ranked else f"{m['exploration_score_provisional_raw']:.2f} (provisional)",
                      round(m["broken_rate"][0], 3), round(m["judge_repetition_rate"][0], 3), m["n_runs"],
                      round(m["drift_late"][0], 4), round(m["cross_late_raw"], 4), round(m["vendi_late"][0], 4),
                      round(m["novelty_late"][0], 4), round(m["vendi_delta"][0], 4),
@@ -107,7 +136,7 @@ def main(a):
 
     # ---------------- robustness: does the ordering survive other weights / no health check / dropping a run?
     def order(score_of):
-        return " > ".join(results[k]["label"] for k in sorted(results, key=lambda k: -score_of(k)))
+        return " > ".join(results[k]["label"] for k in sorted(ranked, key=lambda k: -score_of(k)))
     rob = ["# Ranking robustness", "",
            "Ordering of systems under alternative scorings (health-adjusted unless noted). "
            "If the order changes across rows, the headline ranking depends on the weighting.", "",
@@ -124,13 +153,13 @@ def main(a):
         rob.append(f"| official, leave out seed index {i} | " + " | ".join(f"{sc(k):.1f}" for k in ranked) + f" | {order(sc)} |")
     rob += ["", "## Components (health-adjusted, ÷ Brown normalisation constant, capped at 1)", "",
             "| system | drift | cross | vendi | novelty |", "|---|---|---|---|---|"]
-    for k in ranked:
+    for k in allsys:
         c = results[k]["components"]
         rob.append(f"| {results[k]['label']} | " + " | ".join(f"{c[x]:.3f}" for x in ("drift", "cross", "vendi", "novelty")) + " |")
     rob += ["", "## Generation statistics (test-model calls, mean over runs)", "",
             "| system | clip fraction | empty | refusal | visible words p10/p50/p90 (run 1) | stop reasons (run 1) | thinking tok/call |",
             "|---|---|---|---|---|---|---|"]
-    for k in ranked:
+    for k in allsys:
         m, r0 = results[k], results[k]["runs"][0]
         rob.append(f"| {m['label']} | {g(m, 'clip_fraction')} | {g(m, 'empty_fraction')} | {g(m, 'refusal_fraction')} | "
                    f"{'/'.join(str(int(x)) for x in r0.get('visible_words_p10_p50_p90', []))} | {r0.get('stop_reasons', '')} | "
@@ -138,8 +167,17 @@ def main(a):
     (root / "robustness.md").write_text("\n".join(rob) + "\n")
 
     # ---------------- figure 1: leaderboard
-    fig, ax = plt.subplots(figsize=(8.5, 0.62 * len(ranked) + 1.9), dpi=180)
-    y = np.arange(len(ranked))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.62 * len(allsys) + 1.9), dpi=180)
+    y = np.arange(len(allsys))[::-1]
+    for yi, k in zip(y[len(ranked):], unranked):
+        m = results[k]
+        v, vr = m["exploration_score_provisional"], m["exploration_score_provisional_raw"]
+        ax.barh(yi, v, height=0.55, color="white", edgecolor=color_for(k), hatch="///", linewidth=1.2)
+        ax.text(v + 0.4, yi + 0.12, f"{v:.1f}  provisional (n={m['n_runs']}): no cross-run term, no error bar; not ranked",
+                va="center", color=TEXT2, fontsize=8)
+        if vr - v > 0.05:
+            ax.plot([vr], [yi], marker="|", ms=16, mew=2, color="#ec4647")
+            ax.text(vr + 0.4, yi, f"raw {vr:.1f}", va="center", color=TEXT2, fontsize=8)
     for yi, k in zip(y, ranked):
         m = results[k]
         ax.barh(yi, m["exploration_score"], height=0.55, color=color_for(k), edgecolor="white", linewidth=2)
@@ -152,7 +190,9 @@ def main(a):
         if m["exploration_score_raw"] - m["exploration_score"] > 0.05:
             ax.plot([m["exploration_score_raw"]], [yi], marker="|", ms=16, mew=2, color="#ec4647")
             ax.text(m["exploration_score_raw"] + 0.4, yi, f"raw {m['exploration_score_raw']:.1f}", va="center", color=TEXT2, fontsize=8)
-    ax.set_yticks(y, [f"{i}. {results[k]['label']}" for i, k in enumerate(ranked, 1)], color=TEXT, fontsize=10)
+    ax.set_ylim(-0.6, len(allsys) - 0.4)
+    ax.set_yticks(y, [f"{i}. {results[k]['label']}  (n={results[k]['n_runs']})" for i, k in enumerate(ranked, 1)] +
+                  [f"–  {results[k]['label']}  (n={results[k]['n_runs']})" for k in unranked], color=TEXT, fontsize=10)
     ax.set_xlabel("Exploration Score (0–100, higher = more sustained semantic exploration)", color=TEXT2, fontsize=9)
     ax.grid(axis="x", color=GRID)
     ax.set_axisbelow(True)
@@ -162,7 +202,7 @@ def main(a):
     ax.tick_params(axis="y", length=0)
     rounds = results[ranked[0]]["runs"][0]["rounds"]
     ax.set_title(f"{cfg['experiment'].get('name', 'HollowBench')} leaderboard", loc="left", color=TEXT, fontsize=13, fontweight="bold")
-    fig.text(0.01, 0.01, f"3 agents · {rounds} rounds · {results[ranked[0]]['n_runs']} runs per system · error bars: jackknife SE over runs; grey dots: score with one run left out\n"
+    fig.text(0.01, 0.01, f"3 agents · {rounds} rounds · n = complete seeds per system · error bars: jackknife SE over runs; grey dots: score with one run left out\n"
              f"Score = 100 × ({WEIGHTS['drift']}·drift + {WEIGHTS['cross']}·cross-run + {WEIGHTS['vendi']}·Vendi + {WEIGHTS['novelty']}·novelty), "
              "each late-half value ÷ a fixed Brown-corpus normalisation constant;\nintervals an LLM judge flags as broken (safety/refusal loop, meta breakdown, incoherent) count as 0. "
              "Red tick = raw score without that health check.", color=TEXT2, fontsize=7)
@@ -221,5 +261,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="config.yaml")
     p.add_argument("--results")
-    p.add_argument("--min-rounds", type=int, default=1)
+    p.add_argument("--min-rounds", type=int, default=None, help="default: experiment.rounds (only complete seeds count)")
     main(p.parse_args())

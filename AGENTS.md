@@ -36,7 +36,7 @@ Keys are read only from these env vars (or `.env`). Never put a key in `config.y
 Everything is in `config.yaml`:
 
 - `test_models.variants`: one leaderboard entry per variant (`id`, `label`, `model`, `thinking`, `effort`).
-- `experiment`: `rounds`, `seeds`, `max_concurrency`, `output_dir`.
+- `experiment`: `rounds`, `seeds`, `max_concurrency`, `output_dir`, `budget_usd` (optional spend cap; cut-off seeds are skipped when scoring).
 - `judge_models`, `embedder`, `protocol`, `scoring`: keep fixed so results stay comparable with the published leaderboard.
 
 ## Run
@@ -52,7 +52,7 @@ python make_leaderboard.py               # -> results/metrics.json, leaderboard.
 ```
 
 - Subsets: `run_bench.py --variants <id ...> --seeds <k ...> --rounds N`.
-- Runs are resumable: rerun the same command. `python tools/rebuild_memory_vectors.py` speeds up a resume (its `memvec_*.npz` files are scratch, do not commit).
+- Runs are resumable: rerun the same command. Extra seeds merge into the leaderboard automatically; a system with one complete seed is listed unranked. `make_leaderboard.py` caches metrics in `results/.metrics_cache/` (do not commit). `python tools/rebuild_memory_vectors.py` speeds up a resume (its `memvec_*.npz` files are scratch, do not commit).
 - Brown reference constants ship in `models/reference_*.json`; delete that file only if you change the embedder (recomputing takes about 1 h on 4 CPUs).
 - One 200-round run (one variant, one seed) cost about $2 with Claude Haiku 5.5 in v0.2.
 

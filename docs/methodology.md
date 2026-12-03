@@ -58,6 +58,15 @@ between entries that use the same embedder. The vocabulary control compares
 each run with its own unigram expectation `E[V(n)]` (as in the paper), not
 with Brown.
 
+Seeds: each system's seed count (n) is shown on the leaderboard. Only
+complete seeds (all `experiment.rounds` rounds) are scored; a seed cut off,
+for example by `experiment.budget_usd`, is skipped and listed. A system with
+a single complete seed is shown but not ranked, because cross-run diversity
+and the error bar need at least two. It gets a provisional score from the
+same formula without the cross-run term (weights renormalised over drift,
+Vendi and novelty), marked provisional on the leaderboard. More seeds can be added at any time
+with `run_bench.py --seeds ...` and are merged automatically.
+
 Uncertainty and robustness (`results/robustness.md`):
 - error bars are a leave-one-run-out jackknife SE; the leaderboard also shows
   each leave-one-run-out score as a dot;

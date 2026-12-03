@@ -33,7 +33,10 @@ class AnthropicBackend:
         kw = dict(model=spec["model"], max_tokens=max_tokens or spec.get("max_tokens", 4000), messages=messages)
         if system:
             kw["system"] = system
-        kw["thinking"] = ({"type": "disabled"} if spec.get("thinking") == "disabled"
+        th = spec.get("thinking", "adaptive")
+        # "disabled": Haiku 5.5 (effort <= high). "between_tools": Sonnet 5.5's thinking-off
+        # mode (it rejects "disabled"); no other field may accompany it.
+        kw["thinking"] = ({"type": th} if th in ("disabled", "between_tools")
                           else {"type": "adaptive", "display": "summarized"})
         if spec.get("temperature") is not None:
             kw["temperature"] = spec["temperature"]

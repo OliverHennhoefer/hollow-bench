@@ -12,6 +12,8 @@
    10.02908
   ],
   "raw": 32.48755,
+  "prov": null,
+  "prov_raw": null,
   "components": {
    "drift": 0.09895,
    "cross": 0.12737,
@@ -49,6 +51,8 @@
    1.01314
   ],
   "raw": 44.41144,
+  "prov": null,
+  "prov_raw": null,
   "components": {
    "drift": 0.07081,
    "cross": 0.03853,
@@ -86,6 +90,8 @@
    0.0
   ],
   "raw": 48.75529,
+  "prov": null,
+  "prov_raw": null,
   "components": {
    "drift": 0.06815,
    "cross": 0.0,
@@ -123,6 +129,8 @@
    0.0
   ],
   "raw": 48.9581,
+  "prov": null,
+  "prov_raw": null,
   "components": {
    "drift": 0.0,
    "cross": 0.0,
@@ -146,5 +154,40 @@
   "clip_rate": null,
   "refusal_rate": null,
   "rank": 4
+ },
+ {
+  "id": "sonnet-5.5-nothink",
+  "label": "Sonnet 5.5 · thinking off",
+  "color": "#ee7fac",
+  "score": null,
+  "se": null,
+  "ci": null,
+  "loo": [],
+  "raw": null,
+  "prov": 0.0,
+  "prov_raw": 32.33958,
+  "components": {
+   "drift": 0.0,
+   "cross": null,
+   "vendi": 0.0,
+   "novelty": 0.0
+  },
+  "n_runs": 1,
+  "drift_late": 0.14609,
+  "cross_late": null,
+  "vendi_late": 0.07163,
+  "novelty_late": 0.00905,
+  "vendi_change": -0.02246,
+  "broken_rate": 1.0,
+  "repetition_rate": 1.0,
+  "near_dup_rate": 0.16667,
+  "words_per_turn": 114.565,
+  "vocab_final": 2183.0,
+  "vocab_expected": 1909.94951,
+  "thinking_tokens_per_run": 0.0,
+  "cost_usd_per_run": 35.48956,
+  "clip_rate": null,
+  "refusal_rate": null,
+  "rank": null
  }
 ]

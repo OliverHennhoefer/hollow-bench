@@ -272,7 +272,8 @@ def exploration_score(runs: list[dict], ref: dict, adjusted: bool = True) -> dic
         "vendi": np.mean([r["vendi_late" + sfx] for r in runs]) / ref["vendi"],
         "novelty": np.mean([r["novelty_late" + sfx] for r in runs]) / ref["doc_distance"],
     }
-    comp = {k: float(min(1.0, v)) for k, v in comp.items()}
+    # NaN stays NaN (e.g. cross-run with a single seed); min(1.0, nan) would wrongly give 1.0
+    comp = {k: float(v) if not np.isfinite(v) else float(min(1.0, v)) for k, v in comp.items()}
     score = 100 * sum(WEIGHTS[k] * comp[k] for k in WEIGHTS)
     return {"score": float(score), "components": comp, "cross_curve": cr.tolist(), "cross_late": cross_late}
 
