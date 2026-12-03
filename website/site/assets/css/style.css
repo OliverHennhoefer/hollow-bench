@@ -452,3 +452,4 @@ footer pre { font-family: var(--mono); }
 .hero-title { font-size: clamp(42px, 5.4vw, 76px); line-height: 1.02; }
 .hero-title .hollow { color: transparent; -webkit-text-stroke: 1.4px var(--text); }
 .hero-title + .lede { margin-top: 18px; }
+.lb .sys small { margin-left: 0; }

@@ -78,7 +78,7 @@ E[V(n)] = Σ_w 1 − (1 − p(w))^n       <span class="c">unigram reference for 
         <div class="formula">Exploration Score = 100 × ( <span id="w-drift">0.4</span>·drift + <span id="w-cross">0.3</span>·cross-run + <span id="w-vendi">0.2</span>·Vendi + <span id="w-novelty">0.1</span>·novelty )
 <span class="c">distance metrics ÷ unrelated-text ceiling: mean distance between 500 unrelated Brown-corpus documents</span>
 <span class="c">Vendi ÷ unrelated-text ceiling: Vendi of 30 passages from different Brown-corpus documents</span></div>
-        <p>The reference scale only fixes the units so that the four components can be added; it is an <strong>unrelated-text ceiling</strong>, not a target. Unrelated, edited documents are not a free conversation, so the scale says nothing about how varied a conversation “should” be, and scores are meaningful only relative to each other. Error bars are a leave-one-run-out jackknife over the three seeds. With three runs, neighbouring ranks are often within one standard error; the leaderboard marks those with <span class="mono">≈</span>.</p>
+        <p>The reference scale only fixes the units so that the four components can be added; it is an <strong>unrelated-text ceiling</strong>, not a target. Unrelated, edited documents are not a free conversation, so the scale says nothing about how varied a conversation “should” be, and scores are meaningful only relative to each other. Error bars are a leave-one-run-out jackknife over the three seeds. With three runs, neighbouring ranks are often within one standard error.</p>
         <p>Current reference scale: <span class="mono" id="ref-anchors">–</span>.</p>
 
         <h2 id="health">05 · Interval health check</h2>
