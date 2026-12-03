@@ -478,3 +478,11 @@ footer pre { font-family: var(--mono); }
 .nav { align-items: center; }
 .nav a.gh { display: inline-flex; align-items: center; padding: 4px 0 4px 4px; color: var(--text-2); border: 0; }
 .nav a.gh:hover { color: var(--text); }
+/* Fixed specimen height: switching rounds must not resize the hero. */
+.specimen-body { height: 232px; }
+.specimen-text { height: 100%; max-height: none; box-sizing: border-box; }
+.echo-meter { overflow: hidden; }
+@media (max-width: 640px) { .specimen-body { height: auto; } .specimen-text { height: 260px; } }
+.specimen-head { flex-wrap: nowrap; }
+.specimen-head > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.specimen-head > span:last-child { white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
