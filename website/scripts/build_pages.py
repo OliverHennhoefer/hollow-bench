@@ -26,6 +26,7 @@ def main():
         "{{NAME_UPPER}}": html.escape(name.upper()),
         "{{SCORE}}": html.escape(score),
         "{{SITE_URL}}": html.escape((cfg.get("site_url") or "").rstrip("/") + "/" if cfg.get("site_url") else ""),
+        "{{REPO_URL}}": html.escape(repo or "#"),
         "{{REPO_LINK}}": f'<a href="{html.escape(repo)}">Code and raw logs on GitHub</a>' if repo else "",
     }
     parts = {f"@@{p.stem.upper()}@@": p.read_text() for p in (ROOT / "templates" / "partials").glob("*.html")}
