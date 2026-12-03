@@ -409,3 +409,11 @@ table.dev { border-radius: 12px; overflow: hidden; border-collapse: separate; bo
 footer { background: var(--surface-2); border-top: 0; font-family: var(--sans); }
 footer pre { font-family: var(--mono); }
 .err { border-radius: 12px; }
+
+/* Outlined ("hollow") text needs static fonts: variable fonts (Inter variable, SF Pro) keep
+   overlapping glyph contours, and -webkit-text-stroke draws those overlaps as stray lines. */
+@font-face { font-family: "Hollow Display"; src: url("../fonts/InterDisplay-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Hollow Text"; src: url("../fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+.hero h1, .stat .v, .echo-meter .big, .legend-hollow .s { font-family: "Hollow Display", var(--sans); font-weight: 600; }
+.specimen-text, .legend-hollow .s.e { font-family: "Hollow Text", var(--sans); font-weight: 400; }
+.legend-hollow .s.e { font-family: "Hollow Display", var(--sans); font-weight: 600; }
