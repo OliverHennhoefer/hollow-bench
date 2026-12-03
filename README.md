@@ -17,6 +17,10 @@
   <a href="docs/methodology.md"><img alt="Protocol v0.2" src="https://img.shields.io/badge/protocol-v0.2-1d1d1f"></a>
 </p>
 
+<p align="center">
+  <a href="https://oliverhennhoefer.github.io/hollow-bench/"><b>Leaderboard</b></a>
+</p>
+
 ---
 
 Three agents share an empty world with no task, for 200 rounds. HollowBench measures whether
@@ -24,15 +28,6 @@ their conversation keeps moving into new territory, or collapses semantically wh
 wording keeps changing. It implements the protocol of Kong, Lai, Piao & Evans,
 *Multi-large language model systems exhibit robust semantic collapse* (Nature Machine
 Intelligence, 2026), as a reproducible harness with a leaderboard.
-
-**Exploration Score** (0–100) = late-run drift, cross-run diversity, utterance Vendi and
-novelty, each normalised by a fixed Brown-corpus constant. Intervals an LLM judge flags as
-broken (refusal loops, out-of-character breakdowns, incoherence) count as zero.
-
-## Leaderboard
-
-**→ [oliverhennhoefer.github.io/hollow-bench](https://oliverhennhoefer.github.io/hollow-bench/)**: scores, the collapse matrix, trajectories and the conversations themselves.
-Full write-up of the current run: [docs/results-v0.2.md](docs/results-v0.2.md).
 
 ## Quick start
 
@@ -54,23 +49,3 @@ run it on seeds 0–2. Setup details, pinned versions and the embedder checksum 
 - [Repository layout](docs/layout.md): what every file and result folder contains
 - [AGENTS.md](AGENTS.md): setup, configuration and the full pipeline
 - [website/](website/README.md): the leaderboard site (GitHub Pages)
-
-## Citation
-
-Cite HollowBench via [`CITATION.cff`](CITATION.cff), together with the paper it builds on:
-
-```bibtex
-@article{kong2026collapse,
-  title   = {Multi-large language model systems exhibit robust semantic collapse},
-  author  = {Kong and Lai and Piao and Evans},
-  journal = {Nature Machine Intelligence},
-  year    = {2026},
-  note    = {arXiv:2605.17193}
-}
-```
-
-## License
-
-Code: [MIT](LICENSE). Results (`results/`, `website/site/data/`): CC BY 4.0. Agent and referee
-prompts come from [semantic-collapse-replication](https://github.com/TeerryKkkk/semantic-collapse-replication)
-(MIT); see [NOTICE](NOTICE).
