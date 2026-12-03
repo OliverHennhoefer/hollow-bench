@@ -453,3 +453,18 @@ footer pre { font-family: var(--mono); }
 .hero-title .hollow { color: transparent; -webkit-text-stroke: 1.4px var(--text); }
 .hero-title + .lede { margin-top: 18px; }
 .lb .sys small { margin-left: 0; }
+/* Outlined text: no ligatures and looser tracking, so neighbouring glyphs (e.g. "ft") never touch;
+   overlapping glyphs would show their outlines through each other. */
+.hollow, .hero-title .hollow, .stat .v, .runline b, .echo-meter .big, .specimen-text .e, .legend-hollow .s.e {
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0; letter-spacing: -0.01em;
+}
+/* Union outline: paint all strokes first, then a background-coloured fill over them. The fill
+   hides the inner half of every stroke, so contours where glyphs or glyph parts overlap
+   (the f–t crossbar, variable-font overlaps) disappear and only the outer silhouette remains. */
+.hero-title .hollow { color: var(--bg); -webkit-text-stroke: 2.8px var(--text); paint-order: stroke fill; letter-spacing: -0.03em; }
+.stat .v, .runline b, .echo-meter .big { color: var(--bg); -webkit-text-stroke-width: 2.4px; paint-order: stroke fill; }
+.specimen-text .e { color: #fff; -webkit-text-stroke: 1.4px rgba(29,29,31,.5); paint-order: stroke fill; }
+.legend-hollow .s.e { color: #fff; -webkit-text-stroke: 1.4px rgba(29,29,31,.8); paint-order: stroke fill; }
+/* Small echo text keeps the plain thin outline: overlaps are invisible at this size. */
+.specimen-text .e { color: transparent; -webkit-text-stroke: .7px rgba(29,29,31,.55); paint-order: normal; }
+.runline b { -webkit-text-stroke-width: 2px; }
