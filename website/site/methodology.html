@@ -13,6 +13,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HollowBench">
+<meta property="og:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta property="og:description" content="A benchmark of semantic collapse: do multi-agent LLM conversations keep finding new ideas over hundreds of rounds, or go hollow?">
+<meta property="og:url" content="https://oliverhennhoefer.github.io/hollow-bench/">
+<meta property="og:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HollowBench: Still talking. Nothing left to say.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta name="twitter:description" content="A benchmark of semantic collapse in long multi-agent LLM conversations.">
+<meta name="twitter:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <title>Methodology · HollowBench</title>
 <meta name="description" content="How HollowBench replicates the semantic-collapse protocol, which metrics it computes, how Exploration Score is built, and where it deviates from the paper.">
 </head>
@@ -37,8 +50,7 @@
 <main id="main">
   <section class="hero" style="padding-bottom:40px">
     <div class="wrap">
-      <div class="kicker">Methodology</div>
-      <h1 style="margin-top:14px;font-size:clamp(36px,5vw,60px)">A closed room, three voices, <em>two hundred rounds</em></h1>
+      <h1 style="font-size:clamp(36px,5vw,60px)">A closed room, three voices, <em>two hundred rounds</em></h1>
       <p class="lede">HollowBench turns the protocol of Kong, Lai, Piao &amp; Evans (2026) into a reproducible harness with a leaderboard. This page describes the protocol, the metrics, the score we add on top, and every place where we knowingly depart from the paper.</p>
     </div>
   </section>
@@ -79,7 +91,7 @@ E[V(n)] = Σ_w 1 − (1 − p(w))^n       <span class="c">unigram reference for 
         <div class="formula">Exploration Score = 100 × ( <span id="w-drift">0.4</span>·drift + <span id="w-cross">0.3</span>·cross-run + <span id="w-vendi">0.2</span>·Vendi + <span id="w-novelty">0.1</span>·novelty )
 <span class="c">distance metrics ÷ unrelated-text ceiling: mean distance between 500 unrelated Brown-corpus documents</span>
 <span class="c">Vendi ÷ unrelated-text ceiling: Vendi of 30 passages from different Brown-corpus documents</span></div>
-        <p>The reference scale only fixes the units so that the four components can be added; it is an <strong>unrelated-text ceiling</strong>, not a target. Unrelated, edited documents are not a free conversation, so the scale says nothing about how varied a conversation “should” be, and scores are meaningful only relative to each other. Error bars are a leave-one-run-out jackknife over the three seeds. With three runs, neighbouring ranks are often within one standard error; the leaderboard marks those with <span class="mono">≈</span>.</p>
+        <p>The reference scale only fixes the units so that the four components can be added; it is an <strong>unrelated-text ceiling</strong>, not a target. Unrelated, edited documents are not a free conversation, so the scale says nothing about how varied a conversation “should” be, and scores are meaningful only relative to each other. Error bars are a leave-one-run-out jackknife over the three seeds. With three runs, neighbouring ranks are often within one standard error.</p>
         <p>Current reference scale: <span class="mono" id="ref-anchors">–</span>.</p>
 
         <h2 id="health">05 · Interval health check</h2>

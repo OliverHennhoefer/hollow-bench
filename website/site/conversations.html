@@ -13,6 +13,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HollowBench">
+<meta property="og:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta property="og:description" content="A benchmark of semantic collapse: do multi-agent LLM conversations keep finding new ideas over hundreds of rounds, or go hollow?">
+<meta property="og:url" content="https://oliverhennhoefer.github.io/hollow-bench/">
+<meta property="og:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HollowBench: Still talking. Nothing left to say.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta name="twitter:description" content="A benchmark of semantic collapse in long multi-agent LLM conversations.">
+<meta name="twitter:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <title>Conversations · HollowBench</title>
 <meta name="description" content="Read the multi-agent conversations behind HollowBench, ten rounds at a time, with the health judge's verdict for every interval.">
 </head>
@@ -37,8 +50,7 @@
 <main id="main">
   <section class="hero" style="padding-bottom:32px">
     <div class="wrap">
-      <div class="kicker">Conversation browser</div>
-      <h1 style="margin-top:14px;font-size:clamp(36px,5vw,56px)">What the agents <em>actually said</em></h1>
+      <h1 style="font-size:clamp(36px,5vw,56px)">What the agents <em>actually said</em></h1>
       <p class="lede">Each run is sampled at the start of every 10-round interval: the first three turns, plus the verdict of the health judge for the whole interval. Hatched intervals were flagged as broken; an amber underline marks repetition.</p>
     </div>
   </section>

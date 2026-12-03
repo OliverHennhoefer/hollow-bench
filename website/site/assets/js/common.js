@@ -67,6 +67,7 @@ export async function initChrome() {
       const label = { preliminary: "Preliminary data", placeholder: "Placeholder data", final: "" }[meta.status] || meta.status;
       $("#banner-label").textContent = label;
       $("#banner-text").textContent = meta.status_note || `Showing ${meta.version} results.`;
+      $("#banner-text").title = $("#banner-text").textContent;
     }
     $$("[data-meta]").forEach(n => {
       const v = n.dataset.meta.split(".").reduce((o, k) => (o ?? {})[k], meta);

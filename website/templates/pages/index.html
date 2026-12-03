@@ -2,7 +2,7 @@
 <html lang="en" data-name="{{NAME}}" data-score-name="{{SCORE}}">
 <head>
 @@HEAD@@
-<title>{{NAME}} · When machine conversations go hollow</title>
+<title>{{NAME}} · Still talking. Nothing left to say.</title>
 <meta name="description" content="{{NAME}} measures whether multi-agent LLM conversations keep exploring new meaning over hundreds of rounds, or collapse semantically while only the wording changes.">
 </head>
 <body>
@@ -11,15 +11,9 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="fade">
-        <div class="kicker">{{NAME}} · a benchmark of semantic collapse</div>
-        <h1 style="margin-top:20px">The words keep coming. <span class="hollow">The meaning leaves.</span></h1>
+        <h1 class="hero-title"><span class="solid">Still talking.</span><br><span class="hollow">Nothing left to say.</span></h1>
         <p class="lede">Three agents share an empty world with no task, for hundreds of rounds. {{NAME}} measures whether their conversation keeps moving into new territory, or goes hollow: the shell of language stays intact while nothing new is said inside it.</p>
-        <div class="stats" aria-label="Run summary">
-          <div class="stat"><div class="v num" data-meta="n_systems">–</div><div class="k">Systems</div></div>
-          <div class="stat"><div class="v num" data-meta="n_runs">–</div><div class="k">Runs</div></div>
-          <div class="stat"><div class="v num" data-meta="rounds">–</div><div class="k">Rounds / run</div></div>
-          <div class="stat"><div class="v num" data-meta="n_agents">–</div><div class="k">Agents / run</div></div>
-        </div>
+        <p class="runline" aria-label="Run summary"><span><b data-meta="n_systems">–</b> systems</span><span><b data-meta="n_runs">–</b> runs</span><span><b data-meta="rounds">–</b> rounds each</span><span><b data-meta="n_agents">–</b> agents per run</span></p>
       </div>
       <div>
       <figure class="specimen fade" style="margin:0" aria-labelledby="spec-cap">
@@ -33,13 +27,12 @@
           </div>
           <div class="specimen-text" id="spec-text" aria-live="polite"></div>
         </div>
-        <div class="spark"><span>echo per 10 rounds</span><svg id="spec-spark" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"></svg><span id="spec-spark-end"></span></div>
+        <div class="spark"><span>echo per 10 rounds · real turns · illustrative, not scored</span><svg id="spec-spark" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"></svg><span id="spec-spark-end"></span></div>
         <div class="scrub" id="spec-scrub" role="group" aria-label="Choose a round"></div>
       </figure>
       <p id="spec-cap" class="dim" style="font-size:11.5px;margin:12px 0 0;display:flex;gap:6px 18px;flex-wrap:wrap">
         <span class="legend-hollow"><span class="s">solid</span> new wording</span>
         <span class="legend-hollow"><span class="s e">hollow</span> a three-word phrase already used earlier in the run</span>
-        <span>Real turns from one run. Echo is a lexical illustration; the score uses the semantic metrics below.</span>
       </p>
       </div>
     </div>
@@ -48,8 +41,7 @@
   <section class="section" id="leaderboard">
     <div class="wrap">
       <div class="section-head">
-        <div class="idx">01</div>
-        <div><h2>Leaderboard</h2><p>{{SCORE}} (0–100) rewards late-run drift, cross-run diversity, utterance Vendi and novelty, each on a fixed reference scale. Higher means the system keeps exploring for longer.</p></div>
+        <div><h2>Leaderboard</h2><p>{{SCORE}} (0–100) combines late-run drift, cross-run diversity, Vendi and novelty. Higher means the conversation keeps exploring for longer.</p></div>
       </div>
       <div class="controls">
         <span class="ctl-label">Health check</span>
@@ -64,7 +56,6 @@
         <span class="ring-key"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="#1d1d1f" stroke-opacity=".5"/><circle cx="9" cy="9" r="3.2" fill="#1d1d1f"/></svg> shell: filled area = score on the 0–100 scale</span>
         <span><svg width="36" height="10"><line x1="2" x2="34" y1="5" y2="5" stroke="#1d1d1f"/><line x1="2" x2="2" y1="1" y2="9" stroke="#1d1d1f"/><line x1="34" x2="34" y1="1" y2="9" stroke="#1d1d1f"/></svg> ± 1 SE (leave-one-run-out jackknife)</span>
         <span><svg width="10" height="14"><line x1="5" x2="5" y1="0" y2="14" stroke="#d70015" stroke-width="2"/></svg> raw score without the health check</span>
-        <span><span class="tie">≈</span> within 1 combined SE of the row above: not separable at this sample size</span>
         <span>Drift, cross-run, Vendi, novelty: late-half raw values</span>
       </div>
     </div>
@@ -73,7 +64,6 @@
   <section class="section" id="matrix">
     <div class="wrap">
       <div class="section-head">
-        <div class="idx">02</div>
         <div><h2>The collapse field</h2><p>Every 10-round interval of every run, drawn as a shell. The filled core grows with the metric; empty rings are where the conversation went hollow. Select one to read what the agents were saying, with the health judge’s verdict.</p></div>
       </div>
       <div class="controls">
@@ -97,7 +87,6 @@
   <section class="section" id="trajectories">
     <div class="wrap">
       <div class="section-head">
-        <div class="idx">03</div>
         <div><h2>Trajectories</h2><p>The paper’s metrics on non-overlapping 10-round intervals. Lines are the mean over runs, shaded bands the range across runs. Hover for values.</p></div>
       </div>
       <div class="controls" id="series-toggles" aria-label="Systems shown"></div>
@@ -108,7 +97,6 @@
   <section class="section" id="findings" hidden>
     <div class="wrap">
       <div class="section-head">
-        <div class="idx">04</div>
         <div><h2>Findings</h2><p id="findings-sub"></p></div>
       </div>
       <div class="cards" id="findings-cards"></div>

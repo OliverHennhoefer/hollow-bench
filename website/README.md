@@ -5,8 +5,7 @@ conversation browser and methodology. Plain HTML, CSS and ES modules. No framewo
 no build tooling beyond two standard-library Python scripts. Deploys to GitHub Pages as-is.
 
 > The name appears in exactly one place, `site.json` (`name`, `score_name`). Change it there
-> and run `python scripts/build_pages.py`. (The benchmark code and result folders still use the
-> old working name `hollowbench`; that does not affect the site.)
+> and run `python scripts/build_pages.py`.
 
 ## Layout
 
@@ -36,7 +35,7 @@ have run:
 
 ```bash
 # final v0.2 results
-python scripts/build_data.py --results ../hollowbench-v0.2/results --version v0.2 --status final \
+python scripts/build_data.py --results ../results --version v0.2 --status final \
     --label "v0.2 rerun (3 Dec 2026)"
 
 # what is deployed now: v0.1 results, marked preliminary
@@ -94,6 +93,9 @@ system fallbacks.
   white versions for dark backgrounds, and two unused alternates in `alternates/`.
 - `site/favicon.svg` (adapts to dark browser tabs), `favicon.ico` (16/32/48), `apple-touch-icon.png`
   (180), `icon-192.png`, `icon-512.png`, `site.webmanifest`.
+- `site/og-image.png` (1200×630 social preview card; Open Graph and Twitter tags are in
+  `templates/partials/head.html` and use `site_url` from `site.json`). Regenerate it with
+  `python scripts/og/render_og.py` after editing `scripts/og/og.html`.
 - `scripts/make_logo.py` regenerates the SVGs (the wordmark is outlined Inter Display SemiBold).
   The logo files spell the name, so rerun it if the name changes.
 

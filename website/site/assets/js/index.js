@@ -47,7 +47,7 @@ function scoreOf(r) { return state.health === "on" ? r.score : r.raw; }
 function drawLeaderboard() {
   const rows = board.map(r => ({ ...r, _s: scoreOf(r) }));
   const ranked = rows.slice().sort((a, b) => (b._s ?? -1) - (a._s ?? -1));
-  ranked.forEach((r, i) => { r._rank = i + 1; r._tie = i > 0 && isNum(r.se) && isNum(ranked[i - 1].se) && Math.abs(ranked[i - 1]._s - r._s) < Math.hypot(r.se, ranked[i - 1].se); });
+  ranked.forEach((r, i) => { r._rank = i + 1; });
   let list = ranked;
   if (state.sort && state.sort !== "score") list = ranked.slice().sort((a, b) => state.sortDir * ((a[state.sort] ?? -1e9) - (b[state.sort] ?? -1e9)));
   if (state.sort === "score" && state.sortDir === 1) list = ranked.slice().reverse();
@@ -67,8 +67,8 @@ function drawLeaderboard() {
     tr.append(el("td", { class: "l rank" }, String(r._rank)));
     tr.append(el("td", { class: "shell" }, shell(r._s)));
     const variant = r.label.split("·");
-    tr.append(el("td", { class: "l sys" }, el("span", { class: "sw", style: `background:${r.color}` }), variant[0].trim(), variant[1] ? el("small", {}, variant.slice(1).join("·").trim()) : null));
-    tr.append(el("td", {}, el("span", { class: "score num" }, fmt(r._s, 1)), el("small", { class: "num" }, isNum(r.se) && state.health === "on" ? "±" + fmt(r.se, 1) : ""), r._tie ? el("span", { class: "tie", title: "Not separable from the row above" }, "≈") : null));
+    tr.append(el("td", { class: "l sys" }, variant[0].trim(), variant[1] ? el("small", {}, variant.slice(1).join("·").trim()) : null));
+    tr.append(el("td", {}, el("span", { class: "score num" }, fmt(r._s, 1)), el("small", { class: "num" }, isNum(r.se) && state.health === "on" ? "±" + fmt(r.se, 1) : "")));
     tr.append(el("td", { class: "bar" }, scoreBar(r, max)));
     for (const c of COLS.slice(5)) {
       const td = el("td", { class: "num" + (c.k === "broken_rate" && r.broken_rate > 0.1 ? " flag-broken" : "") }, c.f(r[c.k]));
@@ -265,3 +265,4 @@ async function initFindings() {
     $("#findings-cards").replaceChildren(...cur.items.map((it, i) => el("article", { class: "card" }, el("div", { class: "n" }, String(i + 1).padStart(2, "0")), el("h3", {}, it.title), el("p", {}, it.body))));
   } catch { /* no findings file: section stays hidden */ }
 }
+
