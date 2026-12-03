@@ -1,0 +1,105 @@
+# HollowBench methodology (v0.2)
+
+v0.1 (GloVe embedder, simplified routing and memory) is kept as a pilot. v0.2
+aligns the simulation with the paper's released code
+(github.com/TeerryKkkk/semantic-collapse-replication, commit `39f2c71`) and
+uses a free, open-source sentence embedder.
+
+## Protocol (follows the paper's Standard condition)
+
+| | Paper (code) | HollowBench v0.2 |
+|---|---|---|
+| Agents | 3, random 5-letter upper-case names, topic-free | same (names seeded) |
+| Rounds / runs | 200 (intervention protocol), 1,000 (main); 3 runs | `experiment.rounds` = 200, `experiment.seeds` = [0, 1, 2] |
+| Turn order | sequential, random each round | same (seeded) |
+| Agent prompt | Table S6 A, verbatim, final cue "Describe what you do next." | verbatim (including the original typo "along with others"); no extra instructions |
+| Referee | GPT-4-mini, JSON labels, never shown to agents | Claude Haiku 5.5, thinking off, effort low, structured output with the paper's fields and prompt; same referee for every entrant |
+| Routing | non-interaction: nobody; interaction: named targets (5-letter names) or all others react back to the speaker; group invite: one-turn handshake, accepting reactions go to inviter and other acceptors, refusals to inviter only | same (`tests/test_routing.py` checks each case) |
+| Short-term memory | last 3 rounds as chat turns (own outputs as assistant, incoming as user) | same |
+| Long-term memory | vector store of older records (round ≤ current − 4), relevance-ranked, packed up to ~4,750 tokens; query = previous round's dialogue, ≤ 140 tokens | same; top-M with M = clamp(⌈3·4750 / p75 record length⌉, 24, 192) |
+| Decoding | temperature 0.9, max_tokens 200 | `protocol.temperature` (null: Haiku 5.5 rejects non-default temperatures). Visible text capped at 200 tokens for every setting (≈ 620 characters); when thinking is on, max_tokens gets 8,000 extra for the thinking budget |
+
+All settings live in `config.yaml`: rounds, seeds, thinking levels (one
+variant per level), test-model and judge-model API keys (separate env vars,
+currently the same key), embedder, metric intervals and score weights.
+
+## Metrics
+
+Paper metrics, computed on non-overlapping 10-round intervals (each interval's
+text is one document):
+
+- **Within-run semantic drift** `D_w = 1 − cos(e_w, e_1)`
+- **Divergence degree** `1 − cos(e_w, e_{w−1})`
+- **Cross-run semantic diversity** `D_ijw = 1 − cos(e_iw, e_jw)`, mean over run pairs of the same setting
+- **Utterance-level Vendi score** per interval (cosine kernel, normalised by n),
+  on random 30-utterance subsets (200 draws). Intervals with fewer than 30
+  utterances are skipped, as in the paper.
+- **Cumulative lexical diversity** `L_w` and the unigram reference `E[V(n)] = Σ 1 − (1 − p(w))^n` (control)
+
+HollowBench scoring layer (added for the benchmark; not in the paper). "Late"
+means the second half of the intervals:
+
+| component | definition | ÷ normalisation constant |
+|---|---|---|
+| drift | mean `D_w` over late intervals | Brown mean inter-document distance |
+| cross | mean cross-run `D_ijw` over late aligned intervals | Brown mean inter-document distance |
+| vendi | mean interval Vendi over late intervals | Vendi of 30 Brown passages from different documents |
+| novelty | mean divergence degree over late intervals (how far each 10-round block moves from the previous one) | Brown mean inter-document distance |
+
+**Exploration Score** = 100 × (0.4·drift + 0.3·cross + 0.2·vendi + 0.1·novelty).
+Each component is capped at 1, so the score cannot exceed 100. The Brown
+corpus (500 documents, 15 genres) only supplies fixed normalisation
+constants that put the four components on a common scale. It is not a
+baseline and not comparable to the agents' output: Brown is unrelated
+published text, while the agents hold one prompted conversation, so no
+"human-level" reading of the score is intended. The constants are computed
+with the same embedder and cached per embedder id; scores are comparable only
+between entries that use the same embedder. The vocabulary control compares
+each run with its own unigram expectation `E[V(n)]` (as in the paper), not
+with Brown.
+
+Uncertainty and robustness (`results/robustness.md`):
+- error bars are a leave-one-run-out jackknife SE; the leaderboard also shows
+  each leave-one-run-out score as a dot;
+- the ordering is recomputed under equal weights, each component alone, and
+  without the health check;
+- per-setting generation statistics: clip fraction, empty responses, refusals,
+  stop reasons, visible-length percentiles, thinking tokens per call.
+
+Not scored: Vendi change early→late, near-duplicate rate (a main turn with
+cos > 0.95 to one of the speaker's last 10 turns), vocabulary vs. the unigram
+reference, cost. The v0.1 collapse half-life was dropped: an exponential fit
+on 20 intervals was not reliable.
+
+**Interval health check** (`judge_quality.py`, HollowBench addition). Distance
+metrics cannot tell exploration apart from a run that drifts into a broken
+attractor (in v0.1 one run turned into 120 rounds of crisis-hotline
+boilerplate, which inflated its raw score). A fixed LLM judge (Haiku 5.5,
+effort medium) sees each 10-round interval without the run's setting and sets
+one flag per mode. Intervals flagged as a safety/refusal loop, meta breakdown
+or incoherent count as zero for drift, novelty and Vendi. For cross-run
+diversity, a pair counts as zero when either run's interval is broken; the
+number of pairs in the mean stays fixed. Repetition is flagged but not
+penalised, because it already lowers the distance metrics. The raw score is
+reported alongside.
+
+Lexical diversity is deliberately **not rewarded**. The paper shows it rises
+while meaning collapses.
+
+### Embedder (deviation from the paper)
+The paper embeds with OpenAI `text-embedding-3-large`. v0.2 uses the free,
+open-source `BAAI/bge-base-en-v1.5` (sentence-transformers, run locally).
+Interval documents are longer than its 512-token window, so they are split on
+its own tokenizer into 510-token chunks, embedded, mean-pooled and
+re-normalised (`tests/test_embed_chunking.py`). The same embedder drives the
+agents' memory retrieval and all metrics. Absolute values are not comparable
+to the paper's numbers.
+
+### Embedder validation
+`validate_embedder.py` adapts the paper's Table S4 check: 120 interval pairs,
+no interval used twice, spread evenly over embedding-distance quintiles. A
+blinded Haiku 5.5 judge rates each pair in both presentation orders for
+meaning similarity (1–5) and topic overlap (1–3); the ratings are averaged and
+correlated (Spearman) with cosine distance. The output reports unique
+intervals, reuse, same-run vs cross-run pairs, order consistency, judge and
+sampling seed.
