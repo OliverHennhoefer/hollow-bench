@@ -67,7 +67,9 @@ function drawLeaderboard() {
     tr.append(el("td", { class: "l rank" }, String(r._rank)));
     tr.append(el("td", { class: "shell" }, shell(r._s)));
     const variant = r.label.split("·");
-    tr.append(el("td", { class: "l sys" }, variant[0].trim(), variant[1] ? el("small", {}, variant.slice(1).join("·").trim()) : null));
+    const seeds = isNum(r.n_runs) ? `${r.n_runs} seed${r.n_runs === 1 ? "" : "s"}` : "";
+    const sub = [variant.slice(1).join("·").trim(), seeds].filter(Boolean).join(" · ");
+    tr.append(el("td", { class: "l sys" }, variant[0].trim(), sub ? el("small", {}, sub) : null));
     tr.append(el("td", {}, el("span", { class: "score num" }, fmt(r._s, 1)), el("small", { class: "num" }, isNum(r.se) && state.health === "on" ? "±" + fmt(r.se, 1) : "")));
     tr.append(el("td", { class: "bar" }, scoreBar(r, max)));
     for (const c of COLS.slice(5)) {
