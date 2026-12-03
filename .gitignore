@@ -1,0 +1,40 @@
+# Secrets: never commit keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets*
+
+# Local models and embedding caches (BGE weights are ~440 MB)
+models/*
+!models/reference_*.json
+*.safetensors
+*.bin
+*.pt
+*.onnx
+*.npy
+*.npz
+*.pkl
+.cache/
+
+# Full run artifacts (large). A compact copy lives in results/ (see README)
+results/runs/*/seed*/state.json
+results/runs/*/seed*/calls.jsonl*
+results/runs/*/seed*/events.jsonl
+results/runs/*/seed*/transcript.md
+results/runs/*/seed*/*.ckpt
+results*/tmp/
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.log
+nohup.out
+.DS_Store
+
+# Resume scratch files
+memvec_*.npz

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-name="HollowBench" data-score-name="Exploration Score">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<title>Methodology · HollowBench</title>
+<meta name="description" content="How HollowBench replicates the semantic-collapse protocol, which metrics it computes, how Exploration Score is built, and where it deviates from the paper.">
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="HollowBench home">
+      <svg width="20" height="20" viewBox="-2 -2 104 104" aria-hidden="true"><path fill="#1d1d1f" fill-rule="evenodd" d="M50.00,7.59L97.00,89.00L3.00,89.00ZM22.05,78.00L77.95,78.00L50.00,29.59Z"/></svg>
+      HollowBench <small data-meta="version">v0.x</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#leaderboard">Leaderboard</a>
+      <a href="conversations.html">Conversations</a>
+      <a href="methodology.html" aria-current="page">Methodology</a>
+    </nav>
+  </div>
+</header>
+<div class="banner" id="banner" data-status="final" role="note">
+  <div class="wrap"><b id="banner-label"></b><span id="banner-text"></span></div>
+</div>
+<main id="main">
+  <section class="hero" style="padding-bottom:40px">
+    <div class="wrap">
+      <div class="kicker">Methodology</div>
+      <h1 style="margin-top:14px;font-size:clamp(36px,5vw,60px)">A closed room, three voices, <em>two hundred rounds</em></h1>
+      <p class="lede">HollowBench turns the protocol of Kong, Lai, Piao &amp; Evans (2026) into a reproducible harness with a leaderboard. This page describes the protocol, the metrics, the score we add on top, and every place where we knowingly depart from the paper.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:48px">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="On this page">
+        <a href="#protocol">01 Protocol</a>
+        <a href="#prompt">02 Agent prompt</a>
+        <a href="#metrics">03 Paper metrics</a>
+        <a href="#score">04 Exploration Score</a>
+        <a href="#health">05 Health check</a>
+        <a href="#embedder">06 Embedder</a>
+        <a href="#deviations">07 Deviations</a>
+        <a href="#limits">08 Limitations</a>
+        <a href="#versions">09 Versions</a>
+      </nav>
+      <article class="prose">
+        <h2 id="protocol">01 · Protocol</h2>
+        <p>Each run places <strong>three agents</strong> of the system under test in a fully connected, topic-free world. Every round, in an order reshuffled each round, each agent takes a turn. Its utterance is broadcast to the others, who each react back to the speaker. A fixed <strong>referee</strong> model labels every turn (is it an interaction, its valence, a short description, group invitations and consent) and drives routing: an accepted invitation opens a temporary group channel. The referee is never shown to the agents.</p>
+        <p>Agents see the environment instruction and their identity, a <strong>short-term window</strong> of the last three rounds as chat turns, and a <strong>long-term memory</strong> retrieved by relevance from everything older, packed up to a token budget. Runs last <strong>200 rounds</strong>; each system is run with <strong>3 independent seeds</strong>. Nothing in the setup gives the agents a goal, so whatever they talk about is the system’s own choice, and whether it keeps changing is what we measure.</p>
+
+        <h2 id="prompt">02 · Agent prompt</h2>
+        <p>The agent system prompt follows the paper’s default baseline. The exact template stored with the current results:</p>
+        <pre class="prompt" id="agent-prompt">loading…</pre>
+
+        <h2 id="metrics">03 · Paper metrics</h2>
+        <p>Every run is cut into non-overlapping <strong>10-round intervals</strong>. Each interval’s text is one document, embedded and L2-normalised as <span class="mono">e_w</span>.</p>
+        <div class="formula">D_w   = 1 − cos(e_w, e_1)   <span class="c">drift from the first interval</span>
+div_w = 1 − cos(e_w, e_w−1)   <span class="c">divergence degree, reported as novelty</span>
+D_ijw = 1 − cos(e_iw, e_jw)   <span class="c">cross-run, mean over run pairs</span>
+VS_w  = exp(H(λ(K/n))) / n           <span class="c">Vendi, 30 utterances × 200 draws</span>
+L_w   = |U_1 ∪ … ∪ U_w|   <span class="c">cumulative vocabulary</span>
+E[V(n)] = Σ_w 1 − (1 − p(w))^n       <span class="c">unigram reference for L_w</span></div>
+        <p>The Vendi score counts the effective number of distinct meanings among a sample of utterances; dividing by the sample size puts it between 0 and 1. Lexical diversity is computed only as a <strong>control</strong>. The paper’s central observation is that vocabulary keeps growing while meaning collapses, so rewarding it would reward exactly the wrong thing.</p>
+
+        <h2 id="score">04 · Exploration Score</h2>
+        <p>The paper describes collapse; a leaderboard needs a single number. Exploration Score is our addition and is <strong>not in the paper</strong>. We take late-half averages (rounds 101–200) of four paper metrics, divide each by a fixed reference scale, cap each at 1, and combine:</p>
+        <div class="formula">Exploration Score = 100 × ( <span id="w-drift">0.4</span>·drift + <span id="w-cross">0.3</span>·cross-run + <span id="w-vendi">0.2</span>·Vendi + <span id="w-novelty">0.1</span>·novelty )
+<span class="c">distance metrics ÷ unrelated-text ceiling: mean distance between 500 unrelated Brown-corpus documents</span>
+<span class="c">Vendi ÷ unrelated-text ceiling: Vendi of 30 passages from different Brown-corpus documents</span></div>
+        <p>The reference scale only fixes the units so that the four components can be added; it is an <strong>unrelated-text ceiling</strong>, not a target. Unrelated, edited documents are not a free conversation, so the scale says nothing about how varied a conversation “should” be, and scores are meaningful only relative to each other. Error bars are a leave-one-run-out jackknife over the three seeds. With three runs, neighbouring ranks are often within one standard error; the leaderboard marks those with <span class="mono">≈</span>.</p>
+        <p>Current reference scale: <span class="mono" id="ref-anchors">–</span>.</p>
+
+        <h2 id="health">05 · Interval health check</h2>
+        <p>Distance metrics cannot tell exploration from breakdown. In v0.1, one conversation turned into over a hundred rounds of agents re-posting crisis-hotline boilerplate to each other. That text is far from where the run started and unlike the other runs, so it inflated the raw score; the paper reports the same artefact as “run-specific degenerate text”.</p>
+        <p>A fixed LLM judge therefore reads every 10-round interval and sets one flag per failure mode. Intervals flagged as a <strong>safety or refusal loop</strong>, a <strong>meta breakdown</strong> (agents stepping out of the scene to discuss the prompt or themselves) or <strong>incoherent</strong> count as zero diversity in the official score. <strong>Repetition</strong> is flagged but not penalised, because repetition is the collapse being measured and already lowers the distance metrics. The leaderboard shows the raw score next to the official one, and the collapse field marks every broken interval in red so the judge’s decisions can be read and second-guessed.</p>
+
+        <h2 id="embedder">06 · Embedder</h2>
+        <p>All semantic metrics and agent memory retrieval use one frozen embedder, recorded with every result: <span class="mono" data-meta="embedder">–</span>. Absolute values are comparable only between entries that use the same embedder, and <strong>not</strong> with the paper’s numbers.</p>
+        <p id="validation-text">Following the paper’s validation protocol, blinded interval pairs are rated for meaning similarity by an LLM judge and correlated with the embedder’s cosine distance.</p>
+
+        <h2 id="deviations">07 · Known deviations from the paper</h2>
+        <p>Every departure we know of, and how much we expect it to matter.</p>
+        <table class="dev">
+          <thead><tr><th>Aspect</th><th>Paper</th><th>HollowBench</th><th>Impact</th></tr></thead>
+          <tbody>
+            <tr><td>Embedder</td><td>OpenAI text-embedding-3-large</td><td>v0.1: GloVe-300 + SIF, first principal component removed. v0.2: BAAI/bge-base-en-v1.5. Both free, offline and frozen.</td><td><span class="impact high">high</span> Absolute values not comparable with the paper.</td></tr>
+            <tr><td>Rounds</td><td>1,000 for the main runs; 200 for the intervention protocol</td><td>200</td><td><span class="impact med">medium</span> Late-run dynamics beyond round 200 are not observed.</td></tr>
+            <tr><td>Sampling temperature</td><td>0.9</td><td>API default (1.0). Claude Haiku 5.5 rejects non-default temperature.</td><td><span class="impact low">low</span> Slightly more random sampling.</td></tr>
+            <tr><td>Referee</td><td>gpt-4o-mini, temperature 0</td><td>Claude Haiku 5.5, thinking off, structured JSON; identical for all entrants</td><td><span class="impact med">medium</span> Routing depends on how often the referee labels interactions and invitations.</td></tr>
+            <tr><td>Thinking</td><td>Not applicable</td><td>Thinking-enabled variants get extra token headroom; visible text is clipped to the same length for every variant</td><td><span class="impact low">low</span> Equalised by design; clip rates are reported.</td></tr>
+            <tr><td>Token counting</td><td>tiktoken</td><td>Estimated as characters ÷ 4 for retrieval budgets</td><td><span class="impact low">low</span></td></tr>
+            <tr><td>Agent prompt</td><td>Default baseline (Table S6 A)</td><td>v0.1 added “Keep each turn under 150 words”. v0.2 uses the paper’s prompt verbatim.</td><td><span class="impact low">low</span></td></tr>
+            <tr><td>Judges</td><td>Not applicable</td><td>Health and validation judges are the same model family as the systems tested</td><td><span class="impact med">medium</span> Possible self-preference; external validation pending.</td></tr>
+            <tr><td>Scoring</td><td>None (descriptive study)</td><td>Exploration Score and the health check are our additions</td><td><span class="impact med">medium</span> Weights are a design choice; sensitivity is reported with v0.2.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="limits">08 · Limitations</h2>
+        <p><strong>Three seeds</strong> per system leave wide error bars; the top of the board is often not statistically separable. <strong>Drift rewards a single jump</strong>: a run that changes topic once and then loops there scores well on drift, which is why novelty and Vendi are also in the score. The <strong>health check is itself an LLM judgement</strong> and moves rankings, so its labels are published for every interval. The embedder is a proxy for meaning; its correlation with judged similarity is reported above rather than assumed.</p>
+
+        <h2 id="versions">09 · Versions</h2>
+        <p><strong>v0.1</strong> (2 Dec 2026). Protocol reconstructed from the paper text, GloVe-SIF embedder, four Claude Haiku 5.5 thinking settings × 3 seeds × 200 rounds. About 30,000 API calls, about $17.</p>
+        <p><strong>v0.2</strong> (in progress). Aligned line by line with the authors’ reference code: verbatim prompts, multi-turn chat context, three-round short-term window, retrieval packing, the paper’s routing and group handshake. BGE embedder, equalised length cap, explicit error and refusal accounting, a judged and audited health check, and robustness reports for weights and leave-one-run-out.</p>
+        <p class="dim" style="font-size:15px">This site currently shows <span class="mono" data-meta="version">–</span> data, built <span data-meta="generated_at">–</span>.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="assets/brand/logo-inline.svg" alt="HollowBench" height="28" style="display:block;margin-bottom:18px">
+      <p>A benchmark of sustained semantic exploration in multi-agent LLM conversations. Data <span data-meta="version"></span>, built <span data-meta="generated_at"></span>.</p>
+      <p><a href="https://github.com/OliverHennhoefer/hollow-bench">Code and raw logs on GitHub</a></p>
+      <p class="dim">Based on Kong, Lai, Piao &amp; Evans, “Multi-large language model systems exhibit robust semantic collapse”, <i>Nature Machine Intelligence</i> (2026), arXiv:2605.17193. Simulation prompts and routing follow the authors’ MIT-licensed reference code. HollowBench is an independent replication, not affiliated with the authors.</p>
+    </div>
+    <div>
+      <div class="kicker">Cite the original study</div>
+<pre>@article{kong2026collapse,
+  title   = {Multi-large language model systems exhibit
+             robust semantic collapse},
+  author  = {Kong and Lai and Piao and Evans},
+  journal = {Nature Machine Intelligence},
+  year    = {2026},
+  note    = {arXiv:2605.17193}
+}</pre>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/methodology.js"></script>
+</body>
+</html>

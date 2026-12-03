@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-name="HollowBench" data-score-name="Exploration Score">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<title>Conversations · HollowBench</title>
+<meta name="description" content="Read the multi-agent conversations behind HollowBench, ten rounds at a time, with the health judge's verdict for every interval.">
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="HollowBench home">
+      <svg width="20" height="20" viewBox="-2 -2 104 104" aria-hidden="true"><path fill="#1d1d1f" fill-rule="evenodd" d="M50.00,7.59L97.00,89.00L3.00,89.00ZM22.05,78.00L77.95,78.00L50.00,29.59Z"/></svg>
+      HollowBench <small data-meta="version">v0.x</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#leaderboard">Leaderboard</a>
+      <a href="conversations.html" aria-current="page">Conversations</a>
+      <a href="methodology.html">Methodology</a>
+    </nav>
+  </div>
+</header>
+<div class="banner" id="banner" data-status="final" role="note">
+  <div class="wrap"><b id="banner-label"></b><span id="banner-text"></span></div>
+</div>
+<main id="main">
+  <section class="hero" style="padding-bottom:32px">
+    <div class="wrap">
+      <div class="kicker">Conversation browser</div>
+      <h1 style="margin-top:14px;font-size:clamp(36px,5vw,56px)">What the agents <em>actually said</em></h1>
+      <p class="lede">Each run is sampled at the start of every 10-round interval: the first three turns, plus the verdict of the health judge for the whole interval. Hatched intervals were flagged as broken; an amber underline marks repetition.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:40px">
+    <div class="wrap">
+      <div class="conv-layout">
+        <nav class="run-list" id="run-list" aria-label="Runs"></nav>
+        <div class="conv-main">
+          <div class="kicker" id="conv-title">–</div>
+          <div class="timeline" id="timeline" role="group" aria-label="Intervals"></div>
+          <div class="timeline-axis"><span>round 1</span><span id="tl-end">round 200</span></div>
+          <div id="conv-body" aria-live="polite"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:12px">
+            <button class="chip" id="prev" type="button">← Earlier</button>
+            <button class="chip" id="next" type="button">Later →</button>
+          </div>
+        </div>
+      </div>
+      <p class="dim" style="margin-top:14px;font-size:11.5px">Excerpts are shortened to about 900 characters per turn. Full transcripts, every referee label and every API call are in each run’s log folder in the benchmark repository.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="assets/brand/logo-inline.svg" alt="HollowBench" height="28" style="display:block;margin-bottom:18px">
+      <p>A benchmark of sustained semantic exploration in multi-agent LLM conversations. Data <span data-meta="version"></span>, built <span data-meta="generated_at"></span>.</p>
+      <p><a href="https://github.com/OliverHennhoefer/hollow-bench">Code and raw logs on GitHub</a></p>
+      <p class="dim">Based on Kong, Lai, Piao &amp; Evans, “Multi-large language model systems exhibit robust semantic collapse”, <i>Nature Machine Intelligence</i> (2026), arXiv:2605.17193. Simulation prompts and routing follow the authors’ MIT-licensed reference code. HollowBench is an independent replication, not affiliated with the authors.</p>
+    </div>
+    <div>
+      <div class="kicker">Cite the original study</div>
+<pre>@article{kong2026collapse,
+  title   = {Multi-large language model systems exhibit
+             robust semantic collapse},
+  author  = {Kong and Lai and Piao and Evans},
+  journal = {Nature Machine Intelligence},
+  year    = {2026},
+  note    = {arXiv:2605.17193}
+}</pre>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/js/conversations.js"></script>
+</body>
+</html>

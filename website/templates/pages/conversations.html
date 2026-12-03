@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-name="{{NAME}}" data-score-name="{{SCORE}}">
+<head>
+@@HEAD@@
+<title>Conversations · {{NAME}}</title>
+<meta name="description" content="Read the multi-agent conversations behind {{NAME}}, ten rounds at a time, with the health judge's verdict for every interval.">
+</head>
+<body>
+@@HEADER@@
+<main id="main">
+  <section class="hero" style="padding-bottom:32px">
+    <div class="wrap">
+      <div class="kicker">Conversation browser</div>
+      <h1 style="margin-top:14px;font-size:clamp(36px,5vw,56px)">What the agents <em>actually said</em></h1>
+      <p class="lede">Each run is sampled at the start of every 10-round interval: the first three turns, plus the verdict of the health judge for the whole interval. Hatched intervals were flagged as broken; an amber underline marks repetition.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:40px">
+    <div class="wrap">
+      <div class="conv-layout">
+        <nav class="run-list" id="run-list" aria-label="Runs"></nav>
+        <div class="conv-main">
+          <div class="kicker" id="conv-title">–</div>
+          <div class="timeline" id="timeline" role="group" aria-label="Intervals"></div>
+          <div class="timeline-axis"><span>round 1</span><span id="tl-end">round 200</span></div>
+          <div id="conv-body" aria-live="polite"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:12px">
+            <button class="chip" id="prev" type="button">← Earlier</button>
+            <button class="chip" id="next" type="button">Later →</button>
+          </div>
+        </div>
+      </div>
+      <p class="dim" style="margin-top:14px;font-size:11.5px">Excerpts are shortened to about 900 characters per turn. Full transcripts, every referee label and every API call are in each run’s log folder in the benchmark repository.</p>
+    </div>
+  </section>
+</main>
+@@FOOTER@@
+<script type="module" src="assets/js/conversations.js"></script>
+</body>
+</html>

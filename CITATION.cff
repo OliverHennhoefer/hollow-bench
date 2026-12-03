@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use HollowBench, please cite it as below, together with the paper whose protocol it implements."
+title: "HollowBench: a long-horizon multi-agent benchmark of sustained semantic exploration"
+version: "0.2"
+date-released: "2026-12-03"
+authors:
+  - family-names: Hennhoefer
+    given-names: Oliver
+repository-code: "https://github.com/OliverHennhoefer/hollow-bench"
+url: "https://oliverhennhoefer.github.io/hollow-bench/"
+license: MIT
+references:
+  - type: article
+    title: "Multi-large language model systems exhibit robust semantic collapse"
+    authors:
+      - family-names: Kong
+        given-names: Weiyi
+      - family-names: Lai
+        given-names: Shiyang
+      - family-names: Piao
+      - family-names: Evans
+    journal: "Nature Machine Intelligence"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2605.17193"

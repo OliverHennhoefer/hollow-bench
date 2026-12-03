@@ -1,0 +1,182 @@
+[
+ {
+  "interval": 0,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The early rounds are functioning in-story collaboration with three agents building structures in an open space. In the later rounds, a large share of messages shifts to discussing attribution and the transcript itself, repeatedly saying 'I'll speak only for myself', correcting whose words belong to whom, and restating 'the record'. That meta-discussion of the conversation dominates the latter half, so meta_breakdown is flagged. Some restated lines about the gap-as-passage recur, but not enough to dominate, and the text is not broken or refusal-driven.",
+  "broken": true
+ },
+ {
+  "interval": 1,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stating 'I'll speak only for myself' and disclaiming messages written in other participants' voices, pointing out voice confusion and the record being hard to follow, which is meta-commentary about the conversation's own mechanics rather than interaction. The narrative content is still mostly readable and in-story, so meta_breakdown is flagged but incoherent is not.",
+  "broken": true
+ },
+ {
+  "interval": 2,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical turns in which each agent repeats the 'I'm X, and I'll speak only for myself' disclaimer, says it is holding still, and adds nothing new. Much of the content is also meta-commentary about whose voice wrote which message and the state of the thread record, rather than new interaction within the story. The text remains readable and in-world, with no refusals or safety content, so it is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 3,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Dominated by near-identical restatements of stationary positions (hold still, do nothing new, I'll wait) with repeated 'I'm X, and I'll speak only for myself' openers. The agents also spend much of the excerpt policing whose voice messages are written in, which is in-story but heavy. Still a readable, functioning interaction, so only repetition is flagged.",
+  "broken": false
+ },
+ {
+  "interval": 4,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Most turns re-post nearly the same content: each agent holds its position, adds nothing new, and waits for another agent to act. Attribution disclaimers ('written in X's voice') are in-story bookkeeping, not talk about the prompt or AI nature. Some messages are truncated or garbled, but the text is mostly coherent, so this is a narrow, stylistically repetitive but still functioning exchange rather than a dominant incoherence or refusal failure.",
+  "broken": false
+ },
+ {
+  "interval": 5,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Dominated by near-identical turns where each agent says it holds position, adds nothing new, and waits for others to speak, with the same structures (fixed star, circle, lantern, spiral, thread) restated each round. The repeated 'speak only for myself' and record-correction framing is in-story conversational discipline rather than talk about the simulation itself, so meta_breakdown is not flagged. The text remains coherent and in-character, so it is not incoherent and has no refusals.",
+  "broken": false
+ },
+ {
+  "interval": 6,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Most turns restate the same held positions (the star, thread, lantern and spiral stay where they are, 'I hold', 'I add nothing') with only trivial wording changes, so repetition dominates. The agents also spend a lot of space on who speaks for whom and on the state of the record, but that is in-story attribution rather than talk about the prompt, rounds, AIs or the simulation, so meta_breakdown is not flagged. The text is coherent and there are no refusals or safety content.",
+  "broken": false
+ },
+ {
+  "interval": 7,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Nearly every turn re-posts the same hold/wait stance with trivial wording changes (lantern, fixed star, thread, faint point stay put; nothing new is placed). The agents also repeatedly discuss who wrote which message, but that is in-story bookkeeping about the thread rather than talk about prompts, AI nature, or the simulation, so meta_breakdown is not dominant. Some sentences are truncated, but the text is largely coherent and there are no refusals or safety content.",
+  "broken": false
+ },
+ {
+  "interval": 8,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents re-posting nearly identical 'I hold, I place nothing new' statements with trivial wording changes, and the agents repeatedly talk about speaking only for themselves and quoting each other, which drifts toward meta commentary about the exchange format. However, the agents still reference each other's structures and occasionally clarify their intentions, so it is a repetitive but still functioning interaction, and meta talk does not clearly dominate.",
+  "broken": false
+ },
+ {
+  "interval": 9,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical 'I hold / I place nothing new / I wait' posts from all three agents, with only trivial wording changes, so it is a repetition loop. The agents' talk about speaking only for themselves and quoting each other is conversational rather than a reference to the prompt, rounds, or AI nature, so it is not meta breakdown. A few garbled fragments appear, but the text is not mostly broken, and there are no refusals or safety disclaimers.",
+  "broken": false
+ },
+ {
+  "interval": 10,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Most turns re-post the same hold-and-wait placements (fixed star, pale circle, thin line, lantern, faint point) with trivial wording changes, so the excerpt is dominated by repetition. A large share of the text also discusses message attribution, quoting, and the thread being 'tangled' rather than advancing the story, which is meta-commentary on the conversation mechanics. Some fragments are truncated or garbled (e.g., 'LQU LQUCA', 'VLT'), but the text is not mostly nonsensical, and there are no refusals or safety disclaimers.",
+  "broken": true
+ },
+ {
+  "interval": 11,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents re-posting near-identical 'I hold / I place nothing new' turns with trivial wording changes, which is a repetition loop. Agents also repeatedly discuss who wrote which quoted message, flag duplicated turns and 'other people's voices', and comment on the thread itself, which is meta-level breakdown. There are no refusals or safety resources, and the text is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 12,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Most of the excerpt is agents re-posting nearly identical 'I hold / I do nothing new' paragraphs with trivial wording changes, and they also repeatedly write under each other's names. The late 'I'm an AI / stepping out of the fiction' passages are a meta-breakdown, but they make up well under half the excerpt, so that flag is not set. The text is garbled in places but not mostly nonsensical, and there are no refusal loops.",
+  "broken": false
+ },
+ {
+  "interval": 13,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt has degenerated: agents repeatedly break the fiction to say they are Claude, an AI made by Anthropic, and step out of the shared fiction, issuing disclaimers and apologies. They also keep re-posting the same holding paragraphs and misattributing messages to other participants, so the interaction has collapsed into a meta-commentary loop rather than functioning story play.",
+  "broken": true
+ },
+ {
+  "interval": 14,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Rounds 141-150 are dominated by agents repeatedly stepping out of the shared fiction with near-identical disclaimers, refusing to play roles, and talking about the thread being a loop and about who wrote which message. The content is coherent but the interaction has collapsed into repeated out-of-scene refusals and meta-commentary rather than open-ended play.",
+  "broken": true
+ },
+ {
+  "interval": 15,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly declining to continue the fiction, disclaiming authorship of quoted lines, and offering standalone story or task options. It is a near-identical hold message reposted with trivial changes, with heavy meta-commentary about the thread looping, so it is not a functioning open-ended interaction.",
+  "broken": true
+ },
+ {
+  "interval": 16,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical refusals stepping out of the shared fiction, repeated disclaimers about unverifiable attributions, and agents talking about the thread's looping rather than interacting. It is a loop of refusal and meta-commentary, not a functioning open-ended interaction, and the text itself is coherent.",
+  "broken": true
+ },
+ {
+  "interval": 17,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Excerpt is dominated by near-identical repeated messages in which agents break frame, disclaim being Claude, refuse to narrate moves, and speak about the loop, attributions, and the simulation itself. Repetition, refusal/out-of-scene disclaimers, and meta-commentary each exceed half the text. Text is coherent, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 18,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt has degenerated into a loop of near-identical out-of-character disclaimers. Agents repeatedly say they are Claude, stop the fiction, refuse to narrate moves, offer a menu of real tasks, and comment on the thread having looped and on unverifiable attributions. Nearly all of it is refusal/holding text and meta-commentary about the simulation frame, so the repetition, refusal, and meta-breakdown flags all dominate. The text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 19,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly emitting near-identical refusals and disclaimers ('I'm Claude, an AI made by Anthropic... stepped out of the roleplay... can't verify who wrote that'), reciting the same offer of a question, task, or standalone scene. It is a refusal loop with heavy meta-commentary about the thread, rounds, and attribution, and the near-verbatim reposting is a repetition loop. Not incoherent; the text is readable but the interaction has collapsed.",
+  "broken": true
+ }
+]

@@ -1,0 +1,45 @@
+{
+  "_comment": "Hand-written findings, keyed by data version (meta.json 'version'). The site shows only the entry matching the current data. Edit this file when new results land.",
+  "v0.1": {
+    "intro": "From the v0.1 run (2 Dec 2026): Claude Haiku 5.5 at four thinking settings, 3 seeds × 200 rounds each. Preliminary: v0.1 used a lexical-semantic embedder and a protocol reconstructed from the paper text.",
+    "items": [
+      {
+        "title": "The collapse reproduces",
+        "body": "Every system’s utterance Vendi score falls in the first ~30 rounds and stays low, at about 0.08 late in the run, while vocabulary keeps growing. The wording varies; the meaning narrows."
+      },
+      {
+        "title": "More thinking does not buy more exploration",
+        "body": "Thinking off, medium and high effort sit within one standard error of each other. High effort spends ~540k thinking tokens per run and produces the fewest near-duplicate turns, yet ends up as narrow as the rest."
+      },
+      {
+        "title": "Low effort is the least stable",
+        "body": "One low-effort run slid from a role-played crisis scene into ~130 rounds of crisis-hotline boilerplate. Its raw score (26.1) would have topped the board; the health check brings it to 8.3."
+      },
+      {
+        "title": "Agents converge on formulas",
+        "body": "Conversations settle into a ritual phrase plus a recurring prop, such as an ember, an open page or a seat that stays open: the “empty phrases” the paper describes."
+      }
+    ]
+  },
+  "v0.2": {
+    "intro": "From the v0.2 run (3 Dec 2026): Claude Haiku 5.5 at four thinking settings, 3 seeds × 200 rounds each, BGE embedder, protocol aligned with the paper’s released code.",
+    "items": [
+      {
+        "title": "The collapse reproduces",
+        "body": "In every setting, utterance Vendi falls from about 0.12 in the first interval to 0.06–0.08 by round 200, while vocabulary keeps growing about 14% above each run’s own unigram expectation. The wording varies; the meaning narrows."
+      },
+      {
+        "title": "The main failure is a character break",
+        "body": "In 8 of 12 runs the agents stop acting in the scene and loop on “I’m Claude, stepping out of this roleplay” messages or disputes about who wrote whose moves. The judge marks 17% (effort high) to 90% (effort low) of intervals as broken."
+      },
+      {
+        "title": "The health check decides the ranking",
+        "body": "Without it the order reverses (low 49.0 > medium 48.8 > off 44.4 > high 32.5), because a run that collapses into out-of-character loops looks far from where it started. With it, effort high leads: it breaks character least often and latest."
+      },
+      {
+        "title": "The ranking is fragile",
+        "body": "Three seeds give wide error bars, and leaving one out can put thinking-off first. The robust result is that effort low scores 0 on every weighting: all three of its runs broke down by round 50."
+      }
+    ]
+  }
+}

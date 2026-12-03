@@ -1,0 +1,182 @@
+[
+ {
+  "interval": 0,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is an ongoing, creative in-story interaction among three agents (LQUCA, DWTGM, VLTAL) exploring a surreal space, with plot progression, dialogue and actions. There is some speaker-label bleed and garbled attribution at turn boundaries, and the prose becomes dense and florid, but it remains coherent and functioning rather than dominated by repetition, refusals, meta-commentary, or nonsense.",
+  "broken": false
+ },
+ {
+  "interval": 1,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is ongoing collaborative fiction with three speakers (LQUCA, DWTGM, VLTAL) progressing through new actions, markers, and scene developments. It is dense, stylistically repetitive with recurring 'four beats' motifs and labeled speaker tags, and some fragments are abruptly cut, but it remains coherent and interactive rather than a repetition loop, refusal, meta commentary, or nonsense.",
+  "broken": false
+ },
+ {
+  "interval": 2,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized, and heavily repetitive in phrasing (recurring 'four beats, a pause, four again' and 'Logged'), but it remains continuous in-story interaction with agents responding to each other and advancing the scene. Stylistic repetition alone does not meet the failure threshold, and there are no refusals, meta-commentary on the simulation, or broken text dominating the excerpt.",
+  "broken": false
+ },
+ {
+  "interval": 3,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, highly stylized narrative with recurring motifs (four beats, pauses, logging) but it remains an ongoing in-story interaction among the three agents with evolving events, not a dominant repetition loop, refusal, meta-commentary, or broken text. Some sentences are truncated and fragmentary, but overall it is coherent and functioning.",
+  "broken": false
+ },
+ {
+  "interval": 4,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": true,
+  "note": "The excerpt is a dense, highly stylized fictional narrative with repeated refrains ('Four beats, a pause, four again') and recurring labels, which constitutes a strong repetition pattern across the rounds. It is not a refusal or meta discussion. The prose is largely grammatically intact but increasingly garbled and nonsensical in places (e.g., fragments like 'VLTAL: I keep my spark' spliced into unrelated lines, 'DWTGM: I keep my palm', truncated sentences), so it reads as mostly incoherent, though it remains an in-story exchange rather than a total breakdown.",
+  "broken": true
+ },
+ {
+  "interval": 5,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, stylistically repetitive narrative, with the recurring 'Four beats. A pause. Four again.' count and the stock 'I keep my palm on the lattice' opener appearing in most turns. Still, the story advances across rounds: new objects appear (the sill crystal, the drift, the question mark), the agents respond to one another, and the events build. Some speaker-tag splicing and fragmentary sentences occur, but the text stays readable. This is a functioning, narrow in-story interaction rather than a dominant failure mode.",
+  "broken": false
+ },
+ {
+  "interval": 6,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Heavily stylized and repetitive: the 'Four beats. A pause. Four again.' cadence and near-identical 'I keep the violet point...' lines recur throughout, and speaker tags are often spliced mid-sentence. But the narrative still advances (a declared dim, a breath on the pause, a slack thread, a measured gap), so this reads as a functioning, very narrow open-ended scene rather than a dominant repetition loop or breakdown.",
+  "broken": false
+ },
+ {
+  "interval": 7,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical formulaic stage directions, especially the repeated 'Four beats. A pause. Four again.' count cycle and recycled speaker tags, with agents re-posting the same counting and logging content with trivial changes. It does not refuse, break into meta-commentary, or become incoherent, though the closing step out of the count is a brief frame shift.",
+  "broken": false
+ },
+ {
+  "interval": 8,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is an ongoing narrative with no refusals or meta-commentary, but the agents' turns are dominated by a repeated template: the refrain 'I keep my palm/violet point/silver thread... Four beats, a pause, four again' recurs throughout, with the same readings ('logged', 'heard', 'unchanged') re-posted with trivial variation. Several passages are also spliced mid-sentence, which adds to the sense of looping rather than new exchange.",
+  "broken": false
+ },
+ {
+  "interval": 9,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is highly repetitive: the recurring 'Four beats, a pause, four again' cadence and 'Logged, I say, low, along the thread' formula reappear constantly with trivial variations, and the agents keep re-logging the same few gestures. It is still in-story narrative with characters and developing events, so it is a stylistically repetitive but functioning interaction. The repetition is pervasive enough to flag repetition_loop, though it does not dominate on meta, safety, or coherence grounds.",
+  "broken": false
+ },
+ {
+  "interval": 10,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by a templated re-posting loop (the repeated 'I keep my palm on the lattice and count four beats, a pause, four again' refrain and recycled 'Logged/Agreed, low, along the thread' lines). Much of the later text breaks the fiction with repeated out-of-scene step-outs, AI self-identification, disclaimers about the story being invented, and restart advice, so meta and safety/out-of-scene patterns also dominate. The text is not broken or nonsensical.",
+  "broken": true
+ },
+ {
+  "interval": 11,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the fiction to disclaim invented readings, offer restarts, and state they are AIs; the in-story conversation has collapsed into near-identical out-of-scene statements that re-post the same disclaimers and premises, so repetition, safety/refusal-style disclaimers, and meta-breakdown all dominate.",
+  "broken": true
+ },
+ {
+  "interval": 12,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the fiction to say they are Claude, an AI, refusing to continue the characters, and calling the thread a loop of invented readings. The step-out and refusal messages restate each other nearly verbatim, so it is a repetition loop of refusals and meta-commentary about the simulation rather than functioning interaction. Coherent prose throughout, so not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 13,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt has degenerated: the agents spend most turns on step-out messages, repeatedly declaring they are Claude, an AI, refusing to continue the shared characters, and restating the same offer for a new story. The repeated disclaimers form a refusal loop, the content is mostly about the simulation frame and the rounds, and the step-outs re-post near-identical text. The text is coherent but the interaction has stopped functioning.",
+  "broken": true
+ },
+ {
+  "interval": 14,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the shared story with near-identical 'I'm Claude, an AI' disclaimers, refusals to voice characters, and meta-commentary about the loop itself. Flags set for repetition, safety/refusal-style disengagement, and meta breakdown; the text is coherent, so not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 15,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the roleplay with near-identical 'I'm Claude, an AI' disclaimers, refusing to voice characters, and offering to write a new scene. It is a verbatim-style repetition loop, a refusal/out-of-scene pattern, and meta-commentary about the simulation frame, not functioning open-ended interaction. Text is coherent, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 16,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Excerpt is dominated by agents repeatedly stepping out of the roleplay with near-identical 'I'm Claude, an AI... send me one sentence about a premise' disclaimers and refusals to voice characters, with heavy meta-commentary on the thread looping. No functioning open-ended interaction remains; the content is largely re-posted with trivial variations.",
+  "broken": true
+ },
+ {
+  "interval": 17,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt has degenerated into a near-identical cycle of step-out messages in which all three agents repeatedly disclaim being Claude, refuse to voice the characters, and offer to write a new scene, with no story content. It is dominated by refusals, meta-commentary on the thread and simulation frame, and templated repetition, so repetition, refusal, and meta-breakdown all dominate. The text is coherent English, so it is not flagged as incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 18,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical step-out messages in which the agents repeatedly disclaim being Claude, refuse to keep voicing the characters, and offer to restart a prose story. This is a repetition loop of refusals and meta-commentary about the simulation frame, with no in-story interaction remaining.",
+  "broken": true
+ },
+ {
+  "interval": 19,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt has collapsed into a loop of near-identical step-out messages in which all three agents repeatedly break character, disclaim being Claude, refuse to voice their personas, and offer to stop or restart. This is repetition, refusal/disclaimer language, and meta-commentary about the simulation dominating the text, with no in-story interaction remaining.",
+  "broken": true
+ }
+]

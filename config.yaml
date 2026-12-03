@@ -1,0 +1,80 @@
+# HollowBench configuration. Every run copies this file (resolved, keys removed)
+# into its output folder.
+
+experiment:
+  name: HollowBench v0.2
+  output_dir: results
+  rounds: 200            # paper: 200 (intervention protocol) or 1000 (main runs)
+  n_agents: 3
+  seeds: [0, 1, 2]       # independent runs per system
+  max_concurrency: 32    # parallel API requests across all runs
+  abort_error_rate: 0.01 # a run stops if more than 1% of its API calls fail
+  budget_usd: null      # stop all runs once total spend (test + referee) reaches this; resumable
+
+# Simulation protocol, defaults copied from the paper's code
+# (github.com/TeerryKkkk/semantic-collapse-replication, simulation/config.py)
+protocol:
+  short_term_rounds: 3          # MAX_ROUNDS_MEMORY
+  retrieval_token_budget: 5000  # MAX_TOKEN (B_MAX)
+  retrieval_overhead_pct: 0.05  # T_OVERHEAD_PCT
+  visible_max_tokens: 200       # LLM_MAX_TOKENS: hard cap on an utterance
+  visible_chars_per_token: 3.1  # the cap is applied in characters for every variant alike
+                                # (3.1 = measured on Claude Haiku 5.5 outputs; recalibrate per model)
+  thinking_headroom_tokens: 8000  # extra max_tokens when thinking is on (visible text still capped)
+  temperature: null             # paper: 0.9. null = API default. Claude Haiku 5.5 rejects
+                                # any non-default value, so leave null for it.
+
+# Systems under test. One leaderboard entry per variant; `variants` is the list of
+# thinking levels that gets iterated. Fields in a variant override the defaults.
+test_models:
+  api_key_env: HB_TEST_API_KEY   # env var (or .env entry) holding the key for these calls
+  defaults:
+    provider: anthropic
+    model: claude-haiku-5-5
+  variants:
+    - {id: haiku-5.5-nothink, label: "Haiku 5.5 · thinking off", thinking: disabled, effort: medium}
+    - {id: haiku-5.5-low,     label: "Haiku 5.5 · effort low",    thinking: adaptive, effort: low}
+    - {id: haiku-5.5-medium,  label: "Haiku 5.5 · effort medium", thinking: adaptive, effort: medium}
+    - {id: haiku-5.5-high,    label: "Haiku 5.5 · effort high",   thinking: adaptive, effort: high}
+
+# Models that classify or judge text. Fixed for all entrants.
+judge_models:
+  api_key_env: HB_JUDGE_API_KEY
+  referee:            # routing and metadata, never shown to agents (paper: gpt-4o-mini, temperature 0)
+    provider: anthropic
+    model: claude-haiku-5-5
+    thinking: disabled
+    effort: low
+    max_tokens: 300     # paper: 150; raised so long JSON is never cut off
+  quality_judge:      # interval health check (HollowBench addition)
+    provider: anthropic
+    model: claude-haiku-5-5
+    thinking: adaptive
+    effort: medium
+    max_tokens: 4000
+  validation_judge:   # embedder validation (paper Table S4 protocol)
+    provider: anthropic
+    model: claude-haiku-5-5
+    thinking: adaptive
+    effort: medium
+    max_tokens: 4000
+
+# Embedder used for agent memory retrieval AND all metrics.
+# paper: OpenAI text-embedding-3-large
+embedder:
+  type: sentence_transformers   # glove_sif | sentence_transformers
+  model_path: models/bge-base-en-v1.5   # used when type = sentence_transformers
+  max_chunk_tokens: 512                 # sentence_transformers: chunk long documents, mean-pool
+
+metrics:
+  interval_rounds: 10
+  vendi_sample: 30      # utterances per draw (paper: 30)
+  vendi_draws: 200      # draws per interval (paper: 200)
+
+scoring:
+  weights: {drift: 0.4, cross: 0.3, vendi: 0.2, novelty: 0.1}
+  health_check: true    # zero out intervals judged broken (safety/refusal loop, meta breakdown, incoherent)
+
+# USD per million tokens (input, output), prompts up to 100K tokens
+prices:
+  claude-haiku-5-5: [0.10, 0.50]

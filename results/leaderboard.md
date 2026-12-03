@@ -1,0 +1,6 @@
+| rank | system | Exploration Score | SE | leave_one_run_out_min | leave_one_run_out_max | raw_score_no_health_check | broken_interval_rate | judge_repetition_rate | runs | within_drift_late | cross_run_late | vendi_late | novelty_late | vendi_change | vocab_final | vocab_expected | near_dup_rate | words_per_turn | clip_fraction | empty_fraction | refusal_fraction | thinking_tok_per_run | cost_usd_per_run |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Haiku 5.5 · effort high | 11.79 | 5.3 | 8.33 | 17.0 | 32.49 | 0.167 | 0.15 | 3 | 0.0889 | 0.1727 | 0.0862 | 0.0117 | -0.0216 | 2355 | 2074 | 0.021 | 117.8 | 0.947 | 0.003 | 0.007 | 416612 | 1.747 |
+| 2 | Haiku 5.5 · thinking off | 5.88 | 4.87 | 1.01 | 8.46 | 44.41 | 0.367 | 0.767 | 3 | 0.1545 | 0.2292 | 0.0638 | 0.0147 | -0.0179 | 1674 | 1473 | 0.335 | 92.0 | 0.47 | 0.0 | 0.0 | 0 | 1.699 |
+| 3 | Haiku 5.5 · effort medium | 4.71 | 4.71 | 0.0 | 7.07 | 48.76 | 0.417 | 0.5 | 3 | 0.184 | 0.2309 | 0.074 | 0.0128 | -0.0355 | 2196 | 1928 | 0.18 | 109.0 | 0.648 | 0.0 | 0.0 | 185774 | 2.047 |
+| 4 | Haiku 5.5 · effort low | 0.0 | 0.0 | 0.0 | 0.0 | 48.96 | 0.9 | 0.883 | 3 | 0.2592 | 0.1406 | 0.0645 | 0.0091 | -0.0372 | 1947 | 1705 | 0.307 | 102.0 | 0.634 | 0.0 | 0.0 | 30506 | 2.183 |

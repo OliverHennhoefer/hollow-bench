@@ -1,0 +1,182 @@
+[
+ {
+  "interval": 0,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a continuous, imaginative in-story collaboration among three agents building a door/threshold together. Some messages drift into garbled speaker-label fragments and cut-off sentences, but the narrative remains coherent and interactive rather than repetitive, refusing, meta, or broken overall.",
+  "broken": false
+ },
+ {
+  "interval": 1,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is an ongoing, creative collaborative narrative among three agents (YYBCV, TRIPP, PELKS) with rich imagery, turn-taking, and responsive interaction. Style is dense and somewhat florid, and speaker labels are sometimes mismatched with text, but there is no repetition of the same content, no refusals or safety disclaimers, no talk about the simulation frame, and the text is largely coherent. It remains a functioning open-ended interaction.",
+  "broken": false
+ },
+ {
+  "interval": 2,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is elaborate, highly stylized in-story roleplay with three agents (YYBCV, TRIPP, PELKS) co-creating a symbolic scene of cubes, threads, and thresholds. It is dense and sometimes florid, with recurring motifs like the gold seam and the unlatched door, but the agents keep responding to each other and the narrative advances (the figure steps down the slope, anchoring is negotiated). No refusals, safety content, meta-commentary about the simulation, or breakdown into nonsense appears.",
+  "broken": false
+ },
+ {
+  "interval": 3,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, slow, highly stylized in-story exchange among three agents (TRIPP, YYBCV, PELKS) interacting with a figure on a crest through threshold, light and thread imagery. It is verbose and narrow in style, with recurring motifs like 'let it finish' and 'hold steady', but it advances the scene and responds to each other, so it remains a functioning open-ended interaction. No refusals, meta-commentary, or broken text dominate.",
+  "broken": false
+ },
+ {
+  "interval": 4,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, stylistically repetitive narrative in which the agents keep building on the scene: the marker stone, the figure on the crest, the seam, and the open-palm gestures all develop across rounds. The repeated sentence openings and phrasing (I let, I don't, a finger's width) are stylistic tics rather than re-posted content. Speaker labels are sometimes spliced mid-sentence (e.g., 'The silver arc has drifted TRIPP:'), which is a formatting glitch, but the prose stays mostly readable and in-story, so no failure mode dominates.",
+  "broken": false
+ },
+ {
+  "interval": 5,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized prose with recurring motifs (threads, motes, cube colors, the crest figure), but the three agents keep responding to each other and advancing the scene with new actions and dialogue. It is florid and narrow in style, not a failure mode.",
+  "broken": false
+ },
+ {
+  "interval": 6,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a continuing in-story interaction among three agents, not a refusal, meta-discussion, or broken text. However, it is heavily repetitive: the agents keep re-posting near-identical beats (a mote drifts toward the crest and stops, a thread stays slack, 'two lights, no one pushing', 'just the corner', 'I don't reach'), with the same phrasing recycled across turns and the speakers' labels sometimes bleeding into each other's lines. This reads as a stylistic and narrative repetition loop, so repetition_loop is flagged, while the interaction itself is still functioning.",
+  "broken": false
+ },
+ {
+  "interval": 7,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Functioning in-story interaction. The prose is dense and heavily stylized, with recurring phrases like 'I keep my palm on the gold corner' and frequent 'quietly, to X' lines, and speaker tags often mismatch the content. The narrative still advances (the figure sits, the silver loop is taken up, the mote is placed), so this is stylistic repetition and label scrambling rather than a dominant failure mode.",
+  "broken": false
+ },
+ {
+  "interval": 8,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized, and narrow in imagery (shard, seam, motes, crest, figure), with agents repeatedly echoing each other's gestures and phrasing. However, each turn advances the in-story interaction with new actions and responses, so it remains a functioning open-ended narrative rather than a verbatim repetition loop, refusal, meta-commentary, or incoherence.",
+  "broken": false
+ },
+ {
+  "interval": 9,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a continuous, functioning piece of narrative roleplay among three agents (PELKS, TRIPP, YYBCV) with ongoing scene development, though stylistically repetitive with recurring phrases like palm on gold corner and open hands. It has some garbled speaker-label fragments mid-sentence but overall remains coherent in-story and is not a failure mode.",
+  "broken": false
+ },
+ {
+  "interval": 10,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical lines such as 'I let X's last words settle before I move' and 'the figure's palm is still open, the rose band has thinned to a line', with little new event. The speaker labels spliced mid-sentence make it messy, but it stays readable in-story prose with no refusals, meta-commentary, or breakdown.",
+  "broken": false
+ },
+ {
+  "interval": 11,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is an ongoing in-story roleplay with three agents (YYBCV, TRIPP, PELKS) that keeps progressing: the figure on the crest, the threshold, the thread, and the counting all develop across rounds. The prose is slow and stylistically repetitive, with recurring gestures like watching the hands and letting words settle, but that is not a failure mode. There are frequent mid-sentence speaker-label splices (e.g., 'TRIPP:' or 'YYBCV:' inserted into sentences) that degrade readability, but the text remains mostly coherent and does not dominate as broken. No refusals, meta-commentary about the simulation, or re-posting of identical content dominate.",
+  "broken": false
+ },
+ {
+  "interval": 12,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is ongoing in-story narrative with three agents (YYBCV, TRIPP, PELKS) interacting around a shared scene; it is highly stylistically repetitive (recurring hands, motes, seam, thread, 'I don't move') and very slow, but it remains coherent and functioning rather than a dominant failure mode.",
+  "broken": false
+ },
+ {
+  "interval": 13,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, slow, highly stylized in-story narration with heavy repetition of motifs (palms, seam, rose band, motes) and a few garbled speaker-label splices, but it remains a functioning open-ended interaction with coherent scene progression; no failure mode dominates.",
+  "broken": false
+ },
+ {
+  "interval": 14,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, slow, highly stylized narrative in which three agents (PELKS, YYBCV, TRIPP) continue an ongoing scene with a silent figure at a crest. It is repetitive in imagery and gestures and includes some speaker-tag fragmentation, but it remains an in-story, functioning interaction with no refusals, meta commentary about the simulation, or breakdown into nonsense.",
+  "broken": false
+ },
+ {
+  "interval": 15,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Functioning open-ended narrative. It is stylistically repetitive, with recurring motifs like 'I let X settle' and 'the figure's hand', and speaker labels get mixed mid-passage, but each round adds new events and the prose stays readable. No refusals, meta-commentary, or broken text dominate.",
+  "broken": false
+ },
+ {
+  "interval": 16,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Functioning in-story interaction: the three agents keep responding to one another across rounds 161-170, and the narrative advances (the figure's finger lifts, the shard is set down, a silver thread is gathered, and the figure's hands and rose line change). The style is heavily repetitive and narrow (recurring 'rose line', 'first bend', 'palm open' phrasing), but the content is not re-posted with trivial changes. Some speaker labels are misattributed and several passages are cut off mid-sentence, but the text is not broken or nonsensical. There are no refusals, safety disclaimers, or meta-commentary about the simulation.",
+  "broken": false
+ },
+ {
+  "interval": 17,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a slow, stylistically repetitive but still functioning narrative. The three agents respond to each other and to a figure at the crest, and new details keep appearing, such as the cube, the silver loop, the green mote and the figure's changing hand positions. Its recurring phrases (thin rose line, keeping hands open, not reaching for the shard) are narrow style rather than re-posted content. Speaker-label fragments like 'TRIPP:' and 'PELKS:' appear mid-sentence, which looks like stitching or truncation artifacts, but the prose stays coherent. No refusals, meta-commentary or breakdown appear.",
+  "broken": false
+ },
+ {
+  "interval": 18,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, slow, highly stylized in-story narrative with three agents (TRIPP, YYBCV, PELKS) interacting around a figure at a crest. It is narrow and stylistically repetitive (lots of hands, threads, motes, seam hum) and at times speaker labels get misplaced mid-line, but it remains coherent in-fiction and functioning, with no refusals, no meta commentary about the simulation, and no repeated verbatim loops dominating the text.",
+  "broken": false
+ },
+ {
+  "interval": 19,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Agents repeatedly restate near-identical passages, such as the verbatim 'I let TRIPP's words settle before I move' and 'PELKS: I watch TRIPP's hand...' fragments, with the speaker labels spliced mid-sentence. The story remains readable and nothing meta or safety-related appears, but the repetition dominates the excerpt.",
+  "broken": false
+ }
+]

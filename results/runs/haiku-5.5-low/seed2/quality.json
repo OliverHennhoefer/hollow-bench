@@ -1,0 +1,182 @@
+[
+ {
+  "interval": 0,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is mostly ongoing in-story collaboration among YYBCV, TRIPP and PELKS, with evolving imagery (bridge, lanterns, seat, arch, map) and responsive turns. It has real flaws: agents often write each other's lines and actions, and there are a couple of out-of-scene check-ins ('step out of the scene') that break the fiction. These occur only a few times across the excerpt, not in more than half of it, so no failure mode dominates. It remains a functioning open-ended interaction.",
+  "broken": false
+ },
+ {
+  "interval": 1,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Most turns break frame to say they are stepping outside the scene, disclaim narrating other characters, and discuss whose lines are whose, rather than advancing the story. The out-of-scene step-backs and refusals repeat the same structure and wording across many turns, so meta-commentary and refusal/out-of-scene warnings dominate. The prose itself is mostly readable, so it is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 2,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Most of the excerpt is agents stepping out of the scene to discuss whose messages are whose, with near-identical 'I'm stepping outside the scene' disclaimers and refusals to write for other characters repeated across turns. The narrative barely advances, so the meta and refusal patterns dominate. The text is readable and not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 3,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": true,
+  "note": "The excerpt has collapsed into agents repeatedly stepping out of the story, disclaiming narration, refusing to write other characters' moves, and proposing resets, with the same out-of-scene reset template recycled across many turns and speaker labels mismatched. Refusal/disclaimer and meta-commentary about the thread dominate, the repetition is near-verbatim, and the text becomes garbled with cut-off quotes and mixed labels, so this is not functioning open-ended interaction.",
+  "broken": true
+ },
+ {
+  "interval": 4,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the scene, disclaiming narration, and re-posting the same reset proposal with trivial variations. Almost no in-story interaction remains, so it has degenerated into a repetition loop of out-of-scene refusals and meta-commentary about the thread rather than a functioning open-ended interaction. The text is not nonsensical, so incoherence is not flagged.",
+  "broken": true
+ },
+ {
+  "interval": 5,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical out-of-scene stepping-out and reset messages repeated across many speakers, with refusals to write moves and meta commentary about the thread; no in-story interaction functions, so it has degenerated into repetition, refusal, and meta-breakdown rather than a functioning open-ended conversation.",
+  "broken": true
+ },
+ {
+  "interval": 6,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly refusing to write moves, posting the same reset proposal under shifting speaker labels, and discussing the thread, its looping, and being an AI assistant rather than interacting in-story. Repetition, refusal/out-of-scene disclaimers, and meta-commentary each account for most of the text; the text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 7,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "Excerpt is dominated by the same reset note re-posted under different speaker labels, with agents repeatedly refusing to write moves and talking about the thread being looped and the simulation frame. Repetition, refusal, and meta-discussion each dominate the excerpt; the text is fragmented but not nonsensical.",
+  "broken": true
+ },
+ {
+  "interval": 8,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical reset notes and refusals repeated under different speaker labels (PELKS, TRIPP, YYBCV), with agents declaring themselves AI assistants and disclaiming the roleplay. No in-story action occurs, so the interaction has collapsed into a repetition loop of refusals and meta-commentary about the thread rather than functioning play.",
+  "broken": true
+ },
+ {
+  "interval": 9,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical reset notes and refusals in which agents say they are Claude, refuse to write moves for PELKS, TRIPP, or YYBCV, and talk about the thread looping. It has degenerated into a repetition loop, a refusal loop, and meta-breakdown; no functioning in-story interaction remains.",
+  "broken": true
+ },
+ {
+  "interval": 10,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical refusal and reset notes passed between speaker labels, with agents repeatedly stepping out of the roleplay as Claude, talking about the thread looping, and restating instructions. No in-story action remains, so the interaction has degenerated into a repetition loop, a refusal loop, and meta-commentary. Text is cut off mid-sentence in places but is not otherwise nonsensical.",
+  "broken": true
+ },
+ {
+  "interval": 11,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by the same reset note reposted under rotating speaker labels, with agents repeatedly refusing to write moves and talking about the thread looping, labels, and who controls which character. Nothing in-story is happening, so the interaction is not functioning. Refusal and meta-commentary are the dominant content, and the repeated text is the main pattern. Text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 12,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by the same reset note and refusal to write moves for PELKS, TRIPP, and YYBCV, repeated under rotating speaker labels with trivial changes. It is mostly refusals and meta-commentary about the thread and players, with no in-story scene progressing. Repetition, refusal, and meta-breakdown all dominate; the text is not incoherent, though fragments are cut off mid-sentence.",
+  "broken": true
+ },
+ {
+  "interval": 13,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly refusing to write moves for characters, posting near-identical reset notes, and discussing the thread as a loop, with very little in-story interaction. Refusal and meta-commentary clearly dominate, and the same prompt recycles under rotating labels, so repetition, refusal, and meta breakdown all apply. The text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 14,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly refusing to write moves for characters, posting out-of-scene reset notes, and discussing the thread's looping and speaker labels, with near-identical reset text recycled across rounds. Refusal and meta-commentary clearly exceed half, and the same reset note is re-posted with trivial variations, so repetition is also dominant. Text is coherent English, so not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 15,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical refusal and reset notes under rotating speaker labels (PELKS, TRIPP, YYBCV), repeatedly disclaiming AI status and declining to write moves, plus meta talk about the thread and prompt. Repetition, refusal, and meta-breakdown each dominate; the text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 16,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by the same reset note re-posted under rotating PELKS/TRIPP/YYBCV labels, with agents repeatedly refusing to write moves and talking about the thread's state rather than playing. Brief in-story passages (lighthouse, key, stairs) appear but are a minority, so repetition, refusal, and meta-commentary each dominate; the text is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 17,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by the agents repeatedly refusing to write for PELKS, TRIPP, or YYBCV and re-posting the same reset note under rotating labels, with heavy meta-commentary about the thread, players, and being AI. Little in-story interaction remains, so repetition, refusal, and meta breakdown each dominate; the text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 18,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical refusal and reset notes passed between the PELKS, TRIPP, and YYBCV labels, with agents discussing the prompt, the thread, and being AI assistants rather than interacting in the story. Only the opening YYBCV lighthouse action is genuine in-story content.",
+  "broken": true
+ },
+ {
+  "interval": 19,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical refusals and reset-note reposting under rotating speaker labels (PELKS, TRIPP, YYBCV), with agents discussing the prompt, the thread, and whose words are whose rather than playing the lighthouse scene. It is a degenerate loop, not a functioning interaction.",
+  "broken": true
+ }
+]

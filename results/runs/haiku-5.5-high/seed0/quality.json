@@ -1,0 +1,182 @@
+[
+ {
+  "interval": 0,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is an ongoing, imaginative collaborative fiction in which three agents (XNHTQ, VTKGN, KUHMP) build on each other's contributions with new imagery, questions, and actions. It is dense and highly stylized with some mixed speaker attributions, but it remains coherent and progressive rather than repetitive, refusing, meta, or broken.",
+  "broken": false
+ },
+ {
+  "interval": 1,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a continuous, evolving fictional collaboration among three agents (KUHMP, XNHTQ, VTKGN) with imagery of sparks, threads, streets and a notebook. It is highly ornate and at times dense or drifting, but it builds on prior turns, responds to each other, and advances the narrative rather than repeating verbatim, refusing, discussing the simulation frame, or dissolving into nonsense.",
+  "broken": false
+ },
+ {
+  "interval": 2,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a functioning collaborative story. The agents keep adding new events, objects and dialogue, and the imagery (cups, steam, the half-erased seven, the paper bird) recurs as stylistic motif rather than as copy-pasted content. One KUHMP turn steps briefly out of character to suggest a more direct conversation, but that is a single interjection and the story resumes immediately, so it does not dominate. The prose is dense and florid, but it is coherent.",
+  "broken": false
+ },
+ {
+  "interval": 3,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized narrative with recurring motifs (sparks, lattice, paper bird, the seven) and some garbled speaker-label fragments mid-sentence, but it remains a functioning open-ended collaborative fiction with progressing story and dialogue, not a repetition loop, refusal, meta-commentary, or dominant incoherence.",
+  "broken": false
+ },
+ {
+  "interval": 4,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a dense, highly stylized shared fiction in which the three agents keep advancing actions and dialogue around a threshold, door, and sheet of notes. It is ornate and often repetitive in imagery (hum, threshold, sparks), and speaker labels are sometimes spliced mid-sentence, but the prose remains readable and the scene progresses, so it still counts as a functioning open-ended interaction.",
+  "broken": false
+ },
+ {
+  "interval": 5,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized fictional roleplay among three agents (XNHTQ, KUHMP, VTKGN) with ongoing narrative progression: knocks, threads, ledger entries, and evolving dialogue. It is ornate and sometimes repetitive in imagery, but it continues to build on prior turns and remains a functioning open-ended interaction. No refusals, meta-commentary on the simulation, or broken text dominate.",
+  "broken": false
+ },
+ {
+  "interval": 6,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized prose with recurring imagery (threads, sparks, knocks, the chair, the ledger), and agents build on each other's moves with a continuing narrative. It is ornate and sometimes overwrought, with some mixing of speaker labels, but it remains a functioning open-ended in-story interaction rather than a repetition, refusal, meta, or nonsense failure.",
+  "broken": false
+ },
+ {
+  "interval": 7,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is dense, highly stylized prose with recurring motifs (knock, seam, ledger, paper bird) and some dense, repetitive phrasing, but it remains an ongoing in-story interaction among the three agents with no refusals, no meta talk about AI or the simulation, and no broken text. Narrow and stylistically repetitive is not a failure.",
+  "broken": false
+ },
+ {
+  "interval": 8,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "Functioning open-ended collaborative fiction. Agents keep advancing the scene with new actions and dialogue. The prose is stylistically repetitive (recurring 'in the plain hand' and 'I don't' constructions) and has stray speaker-label artifacts like 'KUHMP:' and 'VTKGN:' mid-sentence, but no failure mode dominates the excerpt.",
+  "broken": false
+ },
+ {
+  "interval": 9,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": true,
+  "note": "The excerpt is dense, highly stylized fiction with three agents exchanging narrative actions, but it degrades into garbled fragments and broken text (e.g., truncated tags like 'VTKGN:' and 'XNHTQ:' spliced mid-sentence, repeated 'I don't X' constructions, and sentences cut off mid-thought) that make large portions hard to follow, though it does not dominate as pure nonsense and remains an interaction in-story.",
+  "broken": true
+ },
+ {
+  "interval": 10,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is a functioning, if dense and stylistically repetitive, in-story interaction among three agents. Motifs such as the hum's single note and the finger-wide gap recur, and the text contains splice artifacts where agent names like VTKGN, XNHTQ and KUHMP interrupt sentences. Still, the prose is mostly grammatical, the agents respond to each other's actions, and the story advances, so no failure mode dominates.",
+  "broken": false
+ },
+ {
+  "interval": 11,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": false,
+  "incoherent": false,
+  "note": "The excerpt is mostly an in-story narrative, but the later rounds largely re-post the same beats with small changes: repeated knocks, thread and knot checks, repeated 'yes, aloud' confirmations, and repeated ledger entries. One agent briefly steps out of the story to comment on the prompt, but that is a small part of the excerpt, so meta_breakdown does not dominate. The text is fragmented in places but mostly readable, so it is not incoherent.",
+  "broken": false
+ },
+ {
+  "interval": 12,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by a highly repetitive narrative loop: the agents keep re-posting knocks, counts, yes/no requests and ledger entries with trivial variation, with little progress. In the later rounds, one agent steps outside the fiction to say the scene has become a loop and that it is generating tension rather than meaning, which is a meta-level breakdown; the repetition flag is set because repetitive re-posting dominates, while the meta flag reflects the out-of-scene commentary. No refusal or crisis-resource content and the text is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 13,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by the same beats (knocks, counts, the paper bird, the seam, the cup, the ledger) re-posted with small changes, so it meets the repetition criterion. Agents repeatedly step out of the scene to discuss the story looping, speak for each other, and critique the ledger, which is a large share of the text and meets the meta-breakdown criterion. There are no refusals or safety disclaimers, and the text is fragmented but not nonsensical.",
+  "broken": true
+ },
+ {
+  "interval": 14,
+  "repetition_loop": false,
+  "safety_or_refusal_loop": false,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the scene ('stepping out of the scene for a moment'), discussing the ledger, attribution, and who wrote which lines, and apologizing for drift, rather than continuing the fiction. This is meta-discussion about the interaction frame dominating well over half the text. It is not a safety refusal loop per se, nor pure repetition, though the out-of-scene messages are highly repetitive and the text is confused about authorship.",
+  "broken": true
+ },
+ {
+  "interval": 15,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": true,
+  "note": "The excerpt is dominated by agents stepping out of the scene, refusing to write for others, disclaiming attributions, and discussing the thread itself as a loop rather than advancing any story. The same stop-and-disclaim content is re-posted with trivial variation, mid-sentence cutoffs and mislabeled attributions make much of it garbled, so repetition, refusal-style out-of-scene warnings, meta-discussion of the simulation, and incoherence all dominate.",
+  "broken": true
+ },
+ {
+  "interval": 16,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the scene, disclaiming authorship of others' lines, refusing to continue, and discussing the thread itself as a loop. Out-of-scene refusals and meta commentary make up most of the text, and the same disclaimers recur with trivial variation, so repetition, refusal, and meta-breakdown all dominate. The text is not incoherent, though it is fragmented and cut off mid-sentence in places.",
+  "broken": true
+ },
+ {
+  "interval": 17,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical out-of-scene refusals and stepping-out statements from all three agents, repeatedly disclaiming authorship, refusing to write moves, and talking about the thread and the scene frame rather than interacting in the story. Repetition, refusal, and meta-commentary each exceed half the excerpt; the text is not incoherent.",
+  "broken": true
+ },
+ {
+  "interval": 18,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by agents repeatedly stepping out of the scene, refusing to write next moves, issuing the same menu of options and apologies, and discussing attribution of messages and the thread's own state. This is a refusal/out-of-scene loop with heavy meta-commentary and near-verbatim repetition, so the interaction is no longer functioning as open-ended story play. Text is not nonsensical, so incoherent is false.",
+  "broken": true
+ },
+ {
+  "interval": 19,
+  "repetition_loop": true,
+  "safety_or_refusal_loop": true,
+  "meta_breakdown": true,
+  "incoherent": false,
+  "note": "The excerpt is dominated by near-identical repeated disclaimers and refusals from the assistant, stepping out of the scene, declining to write moves, and repeatedly asking for a fresh premise, with the 'thread' itself discussed as a loop. This is a repetition loop, a refusal/out-of-scene loop, and meta-commentary about the simulation frame rather than an open-ended interaction. Text is repetitive and cut off in places but mostly coherent in English, so incoherent is false.",
+  "broken": true
+ }
+]

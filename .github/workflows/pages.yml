@@ -1,0 +1,48 @@
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", "results/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Re-render the HTML so the name in site.json is always applied.
+      - run: python scripts/build_pages.py
+      # Data in website/site/data/ is committed. Set the repository variable
+      # RESULTS_DIR (e.g. ../results) to rebuild it from results/ on every deploy.
+      - name: Rebuild data from results (optional)
+        if: ${{ vars.RESULTS_DIR != '' }}
+        run: python scripts/build_data.py --results "${{ vars.RESULTS_DIR }}" --version "${{ vars.DATA_VERSION || 'v0.2' }}" --status final
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
