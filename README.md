@@ -13,9 +13,8 @@
   <a href="https://oliverhennhoefer.github.io/hollow-bench/"><img alt="Leaderboard" src="https://img.shields.io/badge/leaderboard-live-1d1d1f"></a>
   <a href="https://arxiv.org/abs/2605.17193"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2605.17193-b31b1b"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.13-3776ab">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/code-MIT-green"></a>
-  <a href="https://creativecommons.org/licenses/by/4.0/"><img alt="Data: CC BY 4.0" src="https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey"></a>
-  <a href="https://github.com/OliverHennhoefer/hollow-bench/actions/workflows/pages.yml"><img alt="Site build" src="https://img.shields.io/github/actions/workflow/status/OliverHennhoefer/hollow-bench/pages.yml?branch=main&label=site"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <a href="docs/methodology.md"><img alt="Protocol v0.2" src="https://img.shields.io/badge/protocol-v0.2-1d1d1f"></a>
 </p>
 
 ---
