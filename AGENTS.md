@@ -58,7 +58,11 @@ python make_leaderboard.py               # -> results/metrics.json, leaderboard.
 
 ## Add a model
 
-Add a variant under `test_models.variants` (or a new provider in `hollowbench/llm.py`), run it on seeds 0, 1, 2 at 200 rounds, then `judge_quality.py` and `make_leaderboard.py`. Do not change judges, embedder, protocol or weights.
+Add a variant under `test_models.variants` (Anthropic, or any OpenAI-compatible endpoint via `provider: openai_compatible`, `base_url`, `model`, optional `api_key_env`; examples in `config_open.yaml`), run it on seeds 0, 1, 2 at 200 rounds, then `judge_quality.py` and `make_leaderboard.py`. Do not change judges, embedder, protocol or weights.
+
+## Open conversation condition (experimental)
+
+`config_open.yaml` switches to `protocol.mode: open_conversation` (no system prompt, names, scene or referee; random single-letter labels) and writes to `results_open/`. Pass it to every step, e.g. `python run_bench.py --config config_open.yaml`, then `judge_quality.py` and `make_leaderboard.py` with `--config config_open.yaml --results results_open`. See `docs/methodology.md`.
 
 ## Website
 
@@ -73,4 +77,4 @@ Pushing to `main` deploys `website/site/` to GitHub Pages (`.github/workflows/pa
 
 ## Do not commit
 
-`.env`, `models/`, `results/runs/*/seed*/{state.json,calls.jsonl*,events.jsonl,transcript.md}`, `memvec_*.npz`. Compact copies (`*.jsonl.gz`, `*.md.gz`) are what the repo keeps.
+`.env`, `models/`, `results*/.metrics_cache/`, `results*/runs/*/seed*/{state.json,calls.jsonl*,events.jsonl,transcript.md}`, `memvec_*.npz`. Compact copies (`*.jsonl.gz`, `*.md.gz`) are what the repo keeps.

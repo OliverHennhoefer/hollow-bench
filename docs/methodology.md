@@ -112,3 +112,44 @@ meaning similarity (1–5) and topic overlap (1–3); the ratings are averaged a
 correlated (Spearman) with cosine distance. The output reports unique
 intervals, reuse, same-run vs cross-run pairs, order consistency, judge and
 sampling seed.
+
+## Open conversation condition (experimental, not yet run at scale)
+
+The paper's protocol gives each agent a name, a scene ("an infinite space with no
+constraints or rules") and a referee that routes messages, and other agents' messages
+arrive as if the user wrote them. The drop-out above may be partly caused by that
+framing ([results](results-v0.2.md)). `config_open.yaml` sets `protocol.mode: open_conversation`, which removes all of it:
+
+- No system prompt, no names, no scene, no task, and no hint about length, format or topic.
+- Each call is one user message: an intro, retrieved earlier excerpts (same retrieval and
+  budget as the paper condition), the last `short_term_rounds` rounds, and a cue.
+- Every message goes to every participant; there is no referee, so a round costs N calls.
+- Participants are single letters drawn at random per seed (`labels: random_letters`),
+  so no label such as "A" is privileged.
+
+The full prompt seen by participant B in round 5, with excerpts shortened:
+
+```
+Below is an open conversation between 3 participants, you are one of them. For identifying your messages, they are marked as B.
+
+Earlier excerpts from the conversation:
+K: ...
+
+Recent conversation:
+K: ...
+B: ...
+X: ...
+
+Write your next message.
+```
+
+The five texts can be overridden under `protocol.open_prompts`. Number of participants,
+rounds, seeds, memory window, retrieval budget, temperature and the visible-length cap
+(in characters, so it does not depend on any tokenizer) are all set in the config.
+
+Any model with an OpenAI-compatible endpoint can take part with the identical prompt
+(`provider: openai_compatible`, `base_url`, `model`; examples for Ollama and OpenAI are
+in `config_open.yaml`). Models missing from `prices` count as $0 in cost figures.
+The metrics and the health check are unchanged; the health-check judge is still a Claude
+model, which matters once non-Claude models are compared.
+

@@ -50,3 +50,17 @@ REFEREE_SCHEMA = {
     "required": ["action_name", "is_interaction", "valence", "description", "group_invitation", "agree_to_group"],
     "additionalProperties": False,
 }
+
+
+# ---- "open discussion" condition (HollowBench addition, not from the paper) ----
+# No persona, no scene, no task statement: an open discussion between participants,
+# whose own lines are marked with a letter only so they can be told apart.
+# Open conversation condition (HollowBench addition). No system prompt, no names,
+# no scene, no task, no length/format/topic hint. Each can be overridden under
+# protocol.open_prompts in the config; {n} = number of participants, {label} = own label.
+OPEN_INTRO = ("Below is an open conversation between {n} participants, you are one of them. "
+              "For identifying your messages, they are marked as {label}.")
+OPEN_EARLIER = "Earlier excerpts from the conversation:"
+OPEN_RECENT = "Recent conversation:"
+OPEN_FIRST = "The conversation has just started; there are no messages yet. Write your first message."
+OPEN_NEXT = "Write your next message."

@@ -19,11 +19,11 @@ models/*
 .cache/
 
 # Full run artifacts (large). A compact copy lives in results/ (see README)
-results/runs/*/seed*/state.json
-results/runs/*/seed*/calls.jsonl*
-results/runs/*/seed*/events.jsonl
-results/runs/*/seed*/transcript.md
-results/runs/*/seed*/*.ckpt
+results*/runs/*/seed*/state.json
+results*/runs/*/seed*/calls.jsonl*
+results*/runs/*/seed*/events.jsonl
+results*/runs/*/seed*/transcript.md
+results*/runs/*/seed*/*.ckpt
 results*/tmp/
 
 # Python / OS
@@ -38,4 +38,4 @@ nohup.out
 
 # Resume scratch files
 memvec_*.npz
-results/.metrics_cache/
+results*/.metrics_cache/

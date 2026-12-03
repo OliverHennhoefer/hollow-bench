@@ -1,5 +1,7 @@
-"""Model backends. A model spec is a dict: provider, model, thinking
-(adaptive|disabled), effort, max_tokens, optional temperature."""
+"""Model backends. A model spec is a dict: provider (anthropic | openai_compatible |
+mock), model, thinking (adaptive|disabled|between_tools; Anthropic), effort,
+max_tokens, optional temperature. openai_compatible adds base_url and optional
+reasoning_effort, max_tokens_field, extra_body, api_key_env."""
 from __future__ import annotations
 
 import asyncio
@@ -67,9 +69,75 @@ class AnthropicBackend:
                           getattr(det, "thinking_tokens", 0) or 0, time.time() - t0)
 
 
+class OpenAICompatibleBackend:
+    """Any server that speaks the OpenAI Chat Completions API: OpenAI, Gemini's
+    OpenAI endpoint, OpenRouter, vLLM, Ollama, llama.cpp, LM Studio ...
+
+    Spec fields: base_url (e.g. http://localhost:11434/v1), model, optional
+    reasoning_effort, max_tokens_field ('max_tokens' or 'max_completion_tokens'),
+    extra_body (dict merged into the request). The prompt is sent unchanged:
+    the system prompt (if any) as a 'system' message, then the messages."""
+
+    def __init__(self, api_key: str | None, base_url: str, max_concurrency: int = 16,
+                 semaphore: asyncio.Semaphore | None = None, timeout: float = 300.0):
+        import httpx
+        self.httpx = httpx
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self.client = httpx.AsyncClient(base_url=base_url.rstrip("/"), headers=headers, timeout=timeout)
+        self.sem = semaphore or asyncio.Semaphore(max_concurrency)
+
+    STOP = {"stop": "end_turn", "length": "max_tokens", "content_filter": "refusal", "tool_calls": "tool_use"}
+
+    async def complete(self, spec: dict, system: str, messages: list[dict], *, json_schema: dict | None = None,
+                       max_tokens: int | None = None) -> Completion:
+        msgs = ([{"role": "system", "content": system}] if system else []) + list(messages)
+        body = {"model": spec["model"], "messages": msgs,
+                spec.get("max_tokens_field", "max_tokens"): max_tokens or spec.get("max_tokens", 4000)}
+        if spec.get("temperature") is not None:
+            body["temperature"] = spec["temperature"]
+        if spec.get("reasoning_effort"):
+            body["reasoning_effort"] = spec["reasoning_effort"]
+        if json_schema:
+            body["response_format"] = {"type": "json_schema",
+                                       "json_schema": {"name": "out", "schema": json_schema, "strict": True}}
+        body.update(spec.get("extra_body") or {})
+        t0 = time.time()
+        async with self.sem:
+            for attempt in range(6):
+                try:
+                    r = await self.client.post("/chat/completions", json=body)
+                except self.httpx.TransportError as e:
+                    err = repr(e)
+                else:
+                    if r.status_code == 200:
+                        break
+                    err = f"HTTP {r.status_code}: {r.text[:500]}"
+                    if r.status_code not in (408, 409, 429) and r.status_code < 500:
+                        return Completion("", "", "error", 0, 0, 0, time.time() - t0, err)
+                if attempt == 5:
+                    return Completion("", "", "error", 0, 0, 0, time.time() - t0, err)
+                await asyncio.sleep(min(60, 2 ** attempt * 2))
+        d = r.json()
+        ch = (d.get("choices") or [{}])[0]
+        m = ch.get("message") or {}
+        text = m.get("content") or ""
+        if isinstance(text, list):  # some servers return content parts
+            text = "".join(p.get("text", "") for p in text if isinstance(p, dict))
+        thk = m.get("reasoning_content") or m.get("reasoning") or ""
+        u = d.get("usage") or {}
+        det = u.get("completion_tokens_details") or {}
+        stop = "refusal" if m.get("refusal") else self.STOP.get(ch.get("finish_reason"), ch.get("finish_reason") or "")
+        return Completion(text, thk if isinstance(thk, str) else json.dumps(thk), stop,
+                          u.get("prompt_tokens", 0) or 0, u.get("completion_tokens", 0) or 0,
+                          det.get("reasoning_tokens", 0) or 0, time.time() - t0)
+
+
 def make_backend(spec: dict, api_key: str | None, semaphore: asyncio.Semaphore):
-    if spec.get("provider", "anthropic") == "anthropic":
+    prov = spec.get("provider", "anthropic")
+    if prov == "anthropic":
         return AnthropicBackend(api_key, semaphore=semaphore)
+    if prov == "openai_compatible":
+        return OpenAICompatibleBackend(api_key, spec["base_url"], semaphore=semaphore)
     if spec["provider"] == "mock":
         return MockBackend(spec.get("seed", 0))
     raise ValueError(f"unknown provider {spec['provider']}")
@@ -109,5 +177,6 @@ class MockBackend:
 
 
 def cost_usd(prices: dict, model: str, input_tokens: int, output_tokens: int) -> float:
+    """Models missing from the price table count as free (e.g. local models)."""
     pin, pout = prices.get(model, (0.0, 0.0))
     return input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
