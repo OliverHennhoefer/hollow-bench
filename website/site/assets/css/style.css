@@ -468,3 +468,10 @@ footer pre { font-family: var(--mono); }
 /* Small echo text keeps the plain thin outline: overlaps are invisible at this size. */
 .specimen-text .e { color: transparent; -webkit-text-stroke: .7px rgba(29,29,31,.55); paint-order: normal; }
 .runline b { -webkit-text-stroke-width: 2px; }
+/* Small echo text: union outline too (overlaps such as "ft" in "lifts" would otherwise show).
+   Opaque grey stroke, white fill painted over it. */
+.specimen-text .e { color: #fff; -webkit-text-stroke: 1.5px #a1a1a6; paint-order: stroke fill; letter-spacing: .005em; font-variant-ligatures: none; }
+/* Give outlined numerals and the legend word room so glyphs don't fuse into one blob. */
+.runline b { letter-spacing: .01em; padding-left: 1px; }
+.legend-hollow .s.e { letter-spacing: .02em; }
+.echo-meter .big { letter-spacing: -.02em; }
