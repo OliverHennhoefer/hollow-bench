@@ -1,48 +1,103 @@
 [
  {
+  "id": "opus-5.5-low",
+  "label": "Opus 5.5 · effort low",
+  "color": "#ee7fac",
+  "score": null,
+  "se": null,
+  "ci": null,
+  "loo": [],
+  "raw": null,
+  "prov": 21.60318,
+  "prov_raw": 36.19207,
+  "components": {
+   "drift": 0.18929,
+   "cross": null,
+   "vendi": 0.27796,
+   "novelty": 0.19916
+  },
+  "n_runs": 1,
+  "drift_late": 0.1061,
+  "cross_late": null,
+  "vendi_late": 0.14693,
+  "novelty_late": 0.10376,
+  "vendi_change": -0.01103,
+  "broken_rate": 0.2,
+  "repetition_rate": 0.0,
+  "near_dup_rate": 0.01282,
+  "words_per_turn": 199.79487,
+  "vocab_final": 3339.0,
+  "vocab_expected": 2746.87275,
+  "thinking_tokens_per_run": 27940.0,
+  "cost_usd_per_run": 7.10929,
+  "clip_rate": null,
+  "refusal_rate": null,
+  "alive_rmst": 52.0,
+  "alive_median_km": null,
+  "alive_tau": 52,
+  "collapsed_runs": 0,
+  "effective_topics": 8.45072,
+  "effective_topics_sd": null,
+  "substantive_share": 0.51923,
+  "seeds": [
+   {
+    "seed": "0",
+    "alive_rounds": 52,
+    "collapsed": false,
+    "rounds": 52,
+    "stopped_early": false,
+    "effective_topics": 8.45072,
+    "substantive_share": 0.51923
+   }
+  ],
+  "rank": 1
+ },
+ {
   "id": "haiku-5.5-high",
   "label": "Haiku 5.5 · effort high",
   "color": "#00b894",
-  "score": 19.29086,
-  "se": 15.37767,
+  "score": 11.49976,
+  "se": 10.68079,
   "ci": null,
   "loo": [
-   25.17984,
+   11.82462,
    0.0,
-   20.10957
+   10.94007,
+   14.57935,
+   14.23235
   ],
-  "raw": 36.72443,
+  "raw": 34.94073,
   "prov": null,
   "prov_raw": null,
   "components": {
-   "drift": 0.09333,
-   "cross": 0.44278,
-   "vendi": 0.08864,
-   "novelty": 0.05014
+   "drift": 0.056,
+   "cross": 0.26318,
+   "vendi": 0.05319,
+   "novelty": 0.03008
   },
-  "n_runs": 3,
-  "drift_late": 0.1728,
-  "cross_late": 0.14459,
-  "vendi_late": 0.02843,
-  "novelty_late": 0.01637,
-  "vendi_change": -0.08158,
-  "broken_rate": 0.53333,
-  "repetition_rate": 0.33333,
-  "near_dup_rate": 0.09167,
-  "words_per_turn": 227.39907,
-  "vocab_final": 2096.33333,
-  "vocab_expected": 1807.84285,
-  "thinking_tokens_per_run": 205243.33333,
-  "cost_usd_per_run": 0.29153,
+  "n_runs": 5,
+  "drift_late": 0.16263,
+  "cross_late": 0.14865,
+  "vendi_late": 0.01706,
+  "novelty_late": 0.00982,
+  "vendi_change": -0.09503,
+  "broken_rate": 0.68,
+  "repetition_rate": 0.30667,
+  "near_dup_rate": 0.055,
+  "words_per_turn": 190.77433,
+  "vocab_final": 2001.4,
+  "vocab_expected": 1711.25124,
+  "thinking_tokens_per_run": 152033.8,
+  "cost_usd_per_run": 0.24531,
   "clip_rate": null,
   "refusal_rate": null,
-  "alive_rmst": 47.0,
+  "alive_rmst": 36.2,
   "alive_median_km": 45.0,
   "alive_tau": 200,
-  "collapsed_runs": 2,
-  "effective_topics": 6.15889,
-  "effective_topics_sd": 2.10599,
-  "substantive_share": 0.58981,
+  "collapsed_runs": 4,
+  "effective_topics": 6.73526,
+  "effective_topics_sd": 1.81073,
+  "substantive_share": 0.52878,
   "seeds": [
    {
     "seed": "0",
@@ -70,9 +125,27 @@
     "stopped_early": true,
     "effective_topics": 8.03499,
     "substantive_share": 0.47778
+   },
+   {
+    "seed": "3",
+    "alive_rounds": 22,
+    "collapsed": true,
+    "rounds": 60,
+    "stopped_early": true,
+    "effective_topics": 8.53605,
+    "substantive_share": 0.36111
+   },
+   {
+    "seed": "4",
+    "alive_rounds": 18,
+    "collapsed": true,
+    "rounds": 50,
+    "stopped_early": true,
+    "effective_topics": 6.66359,
+    "substantive_share": 0.51333
    }
   ],
-  "rank": 1
+  "rank": 2
  },
  {
   "id": "sonnet-5.5-nothink",
@@ -134,7 +207,7 @@
     "substantive_share": 0.26667
    }
   ],
-  "rank": 2
+  "rank": 3
  },
  {
   "id": "haiku-5.5-low",
@@ -209,7 +282,7 @@
     "substantive_share": 0.50833
    }
   ],
-  "rank": 3
+  "rank": 4
  },
  {
   "id": "haiku-5.5-nothink",
@@ -284,6 +357,6 @@
     "substantive_share": 0.25833
    }
   ],
-  "rank": 4
+  "rank": 5
  }
 ]
