@@ -15,18 +15,18 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HollowBench">
-<meta property="og:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta property="og:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta property="og:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up. A benchmark of how long open-ended conversations stay alive.">
 <meta property="og:url" content="https://oliverhennhoefer.github.io/hollow-bench/">
 <meta property="og:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HollowBench: Still talking. Nothing left to say.">
+<meta property="og:image:alt" content="HollowBench: They don’t collapse. They wrap up.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta name="twitter:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta name="twitter:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up.">
 <meta name="twitter:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
-<title>HollowBench · Still talking. Nothing left to say.</title>
+<title>HollowBench · They don’t collapse. They wrap up.</title>
 <meta name="description" content="HollowBench puts several instances of a model into a conversation with no topic, goal or end, and measures how long it stays alive before the participants wrap it up.">
 </head>
 <body>
@@ -52,8 +52,8 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="fade">
-        <h1 class="hero-title"><span class="solid">Still talking.</span><br><span class="hollow">Nothing left to say.</span></h1>
-        <p class="lede">Three instances of a model share a conversation with no topic, goal or end. HollowBench measures how long it stays alive and how much ground it covers. Left alone together, assistant models don’t drift into semantic collapse. They wrap up: they agree the conversation has reached a natural close, thank each other, and keep saying so. More thinking delays that point; it does not remove it.</p>
+        <h1 class="hero-title"><span class="solid">They don’t collapse.</span><br><span class="hollow">They wrap up.</span></h1>
+        <p class="lede">Put three instances of an assistant model in a conversation with no topic, goal or end. They don’t drift into semantic collapse: they agree the conversation has reached a natural close, thank each other, and keep saying so. HollowBench measures how long the conversation stays alive before that, and how much ground it covers. More thinking delays the wrap-up; it does not remove it.</p>
         <p class="runline" aria-label="Run summary"><span><b data-meta="n_systems">–</b> systems</span><span><b data-meta="n_runs">–</b> runs</span><span>up to <b data-meta="rounds">–</b> rounds</span><span><b data-meta="n_agents">–</b> agents per run</span></p>
       </div>
       <div>
@@ -98,7 +98,7 @@
   <section class="section" id="matrix">
     <div class="wrap">
       <div class="section-head">
-        <div><h2>The collapse field</h2><p>Every 10-round interval of every run, drawn as a shell. The filled core grows with the share of substantive messages; red rings are intervals that are no longer alive. Rows end where the run stopped. Select one to read what the participants were saying, with the judge’s labels.</p></div>
+        <div><h2>Where each conversation ends</h2><p>Every 10-round interval of every run, drawn as a shell. The filled core grows with the share of substantive messages; red rings are intervals that are no longer alive. Rows end where the run stopped. Select one to read what the participants were saying, with the judge’s labels.</p></div>
       </div>
       <div class="controls">
         <span class="ctl-label">Metric</span>
@@ -122,7 +122,7 @@
   <section class="section" id="trajectories">
     <div class="wrap">
       <div class="section-head">
-        <div><h2>Trajectories</h2><p>Per 10-round interval. Substantive share counts a stopped run as 0 after its wrap-up; the semantic metrics cover only the rounds a run was observed. Lines are the mean over runs, shaded bands the range across runs. Hover for values.</p></div>
+        <div><h2>Trajectories</h2><p>Per 10-round interval. Substantive share counts a stopped run as 0 after its wrap-up; the embedding metrics (drift, Vendi, novelty) cover only the rounds a run was observed. Lines are the mean over runs, shaded bands the range across runs. Hover for values.</p></div>
       </div>
       <div class="controls" id="series-toggles" aria-label="Systems shown"></div>
       <div class="charts" id="charts"></div>
