@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://oliverhennhoefer.github.io/hollow-bench/"><img alt="Leaderboard" src="https://img.shields.io/badge/leaderboard-live-1d1d1f"></a>
-  <a href="https://arxiv.org/abs/2605.17193"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2605.17193-b31b1b"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.13-3776ab">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
   <a href="docs/methodology.md"><img alt="Protocol v0.2" src="https://img.shields.io/badge/protocol-v0.2-1d1d1f"></a>
@@ -28,12 +27,6 @@ end, and measures how long it stays alive (**alive rounds**) and how much ground
 (**effective topics**) before it goes hollow. In every run so far the participants agree
 the conversation has reached a natural close, thank each other, and keep saying so. More
 thinking delays that point; it does not remove it.
-
-It started as an implementation of Kong, Lai, Piao & Evans, *Multi-large language model
-systems exhibit robust semantic collapse* (Nature Machine Intelligence, 2026). That
-replication is kept as an appendix, but the paper's role-play framing made agents step out
-of character, which its metrics score as collapse, so HollowBench uses an open
-conversation instead.
 
 ## Quick start
 

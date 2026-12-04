@@ -21,7 +21,6 @@ async function main() {
 
 /* ---------------- leaderboard (open-conversation protocol: alive rounds, effective topics) */
 const COLS = [
-  { k: "shell", t: "", cls: "shell" },
   { k: "label", t: "System", cls: "l" },
   { k: "alive_rmst", t: "Alive rounds", sort: true },
   { k: "bar", t: "0 – 100 rounds", cls: "bar-h" },
@@ -55,46 +54,38 @@ function drawLeaderboard() {
   const tbody = el("tbody");
   for (const r of list) {
     const tr = el("tr");
-    tr.append(el("td", { class: "shell" }, shell(r.alive_rmst, H)));
     const variant = r.label.split("·");
-    const seeds = isNum(r.n_runs) ? `${r.n_runs} seed${r.n_runs === 1 ? "" : "s"}` : "";
+    const seeds = isNum(r.n_runs) ? `n=${r.n_runs}` : "";
     const sub = [variant.slice(1).join("·").trim(), seeds].filter(Boolean).join(" · ");
     tr.append(el("td", { class: "l sys" }, variant[0].trim(), sub ? el("small", {}, sub) : null));
     const lb = lowerBound(r);
-    const perSeed = (r.seeds || []).map(s => s.alive_rounds + (s.collapsed ? "" : "+")).join(", ");
     tr.append(el("td", { class: "alive", title: lb ? "Lower bound: a seed was stopped before the horizon without wrapping up (censored)." : `Kaplan–Meier restricted mean up to round ${r.alive_tau ?? H}` },
-      el("span", { class: "score num" }, (lb ? "≥" : "") + fmt(r.alive_rmst, 0)),
-      perSeed ? el("div", { class: "seeds num" }, "seeds " + perSeed.replaceAll(", ", " · ")) : null));
+      el("span", { class: "score num" }, (lb ? "≥" : "") + fmt(r.alive_rmst, 0))));
     tr.append(el("td", { class: "bar" }, aliveBar(r)));
-    for (const c of COLS.slice(4)) tr.append(el("td", { class: "num" }, c.f(r[c.k], r)));
+    for (const c of COLS.slice(3)) tr.append(el("td", { class: "num" }, c.f(r[c.k], r)));
     tbody.append(tr);
   }
   $("#lb").replaceChildren(el("caption", { class: "sr-only" }, document.documentElement.dataset.name + " leaderboard"), thead, tbody);
 }
 
-function shell(v, H) {
-  const R = 13, a = Math.max(0, Math.min(1, (v ?? 0) / H));
-  return svg("svg", { width: 30, height: 30, viewBox: "0 0 30 30", "aria-hidden": "true" },
-    svg("circle", { cx: 15, cy: 15, r: R, fill: "none", stroke: "#1d1d1f", "stroke-opacity": 0.45 }),
-    svg("circle", { cx: 15, cy: 15, r: Math.max(0.8, R * Math.sqrt(a)), fill: "#1d1d1f" }));
-}
-
-// bar: restricted mean alive rounds on the 0..horizon scale; dots: each seed (open dot = still alive when stopped)
+// bar: restricted mean alive rounds; a whisker spans the seeds, and each seed is a thin tick on it
+// (ticks sit side by side instead of piling up). Solid tick = wrapped up, hollow tick = stopped while still alive.
 const BAR_MAX = 100;
 function aliveBar(r) {
-  const W = 160, Hh = 22, H = BAR_MAX, X = v => (Math.min(v, H) / H) * W;
+  const W = 160, Hh = 22, H = BAR_MAX, X = v => (Math.min(v, H) / H) * W, mid = 11;
   const g = svg("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "aria-hidden": "true" });
-  g.append(svg("rect", { x: 0, y: 7, width: W, height: 8, fill: "var(--surface-2)" }));
-  for (const t of [25, 50, 75]) g.append(svg("line", { x1: X(t), x2: X(t), y1: 5, y2: 17, stroke: "var(--line)" }));
-  if (isNum(r.alive_rmst)) g.append(svg("rect", { x: 0, y: 7, width: Math.max(1, X(r.alive_rmst)), height: 8, fill: r.color }));
-  const placed = [];
-  for (const s of (r.seeds || []).slice().sort((a, b) => a.alive_rounds - b.alive_rounds)) {
-    if (!isNum(s.alive_rounds)) continue;
-    const cx = Math.max(3.5, Math.min(W - 3.5, X(s.alive_rounds)));
-    const near = placed.filter(x => Math.abs(x - cx) < 6).length;
-    placed.push(cx);
-    const cy = 11 + (near % 2 ? -6 : near ? 6 : 0);
-    g.append(svg("circle", { cx, cy, r: 3, fill: s.collapsed ? "var(--text)" : "var(--bg, #fff)", stroke: "var(--text)", "stroke-width": 1.2 }));
+  g.append(svg("rect", { x: 0, y: mid - 3, width: W, height: 6, rx: 3, fill: "var(--surface-2)" }));
+  for (const t of [25, 50, 75]) g.append(svg("line", { x1: X(t), x2: X(t), y1: mid - 3, y2: mid + 3, stroke: "var(--line)" }));
+  if (isNum(r.alive_rmst)) g.append(svg("rect", { x: 0, y: mid - 3, width: Math.max(2, X(r.alive_rmst)), height: 6, rx: 3, fill: r.color, "fill-opacity": 0.35 }));
+  const seeds = (r.seeds || []).filter(s => isNum(s.alive_rounds));
+  if (seeds.length > 1) {
+    const xs = seeds.map(s => X(s.alive_rounds));
+    g.append(svg("line", { x1: Math.min(...xs), x2: Math.max(...xs), y1: mid, y2: mid, stroke: r.color, "stroke-width": 1.5 }));
+  }
+  for (const s of seeds) {
+    const x = Math.max(1, Math.min(W - 1, X(s.alive_rounds)));
+    g.append(svg("rect", { x: x - 1, y: mid - 8, width: 2, height: 16, rx: 1,
+      fill: s.collapsed ? r.color : "var(--bg, #fff)", stroke: r.color, "stroke-width": s.collapsed ? 0 : 1 }));
   }
   return g;
 }
@@ -105,12 +96,13 @@ async function drawHero() {
   try { f = await getJSON("data/featured.json"); } catch { document.querySelector(".specimen").hidden = true; return; }
   if (!f.turns?.length) { document.querySelector(".specimen").hidden = true; return; }
   $("#spec-run").textContent = `${f.label} · seed ${f.seed}`;
-  const e = (f.echo || []).map(v => (isNum(v) ? v : null));
+  const e = (f.sub || []).map(v => (isNum(v) ? v : null));
   const n = e.length, sp = $("#spec-spark");
   const X = i => (i / Math.max(1, n - 1)) * 300, Y = v => 32 - v * 30;
   const d = e.map((v, i) => (v === null ? "" : (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1))).join("");
   const marker = svg("circle", { r: 3, fill: "#1d1d1f" });
   sp.replaceChildren(svg("line", { x1: 0, x2: 300, y1: 32, y2: 32, stroke: "#d2d2d7" }),
+    svg("line", { x1: 0, x2: 300, y1: Y(0.5), y2: Y(0.5), stroke: "#86868b", "stroke-dasharray": "3 3", "vector-effect": "non-scaling-stroke" }),
     svg("path", { d: d + "L300,32L0,32Z", fill: "#1d1d1f", "fill-opacity": 0.07 }),
     svg("path", { d, fill: "none", stroke: "#1d1d1f", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }), marker);
   $("#spec-spark-end").textContent = isNum(e[n - 1]) ? Math.round(e[n - 1] * 100) + "%" : "";
@@ -122,8 +114,10 @@ async function drawHero() {
     cur = k;
     const t = f.turns[k];
     $("#spec-round").textContent = `round ${t.round}` + (f.rounds ? ` of ${f.rounds} (stopped)` : "");
-    $("#spec-echo").innerHTML = `${Math.round(t.echo * 100)}<small>%</small>`;
-    $("#spec-who").replaceChildren(t.speaker ? `${t.speaker}, round ${t.round}` : "", t.label ? el("div", { style: "margin-top:6px" }, el("span", { class: "tag " + LABEL_CLASS(t.label) }, t.label)) : "");
+    $("#spec-label").replaceChildren(t.label ? el("span", { class: "tag " + LABEL_CLASS(t.label) }, t.label) : "–");
+    const wrapped = isNum(f.alive_rounds) && t.round > f.alive_rounds;
+    $("#spec-state").textContent = wrapped ? `Wrapped up: no longer alive after round ${f.alive_rounds}.` : "Conversation still alive: most messages substantive.";
+    $("#spec-who").textContent = t.speaker ? `${t.speaker}, round ${t.round}` : "";
     $("#spec-text").replaceChildren(...t.spans.map(([txt, h]) => h ? el("span", { class: "e" }, txt) : document.createTextNode(txt)));
     buttons.forEach((b, i) => b.setAttribute("aria-current", i === k));
     const wi = Math.min(n - 1, Math.floor((t.round - 1) / step));
