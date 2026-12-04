@@ -21,7 +21,7 @@ python -m zipfile -e /tmp/brown.zip models/
 export HF_HUB_OFFLINE=1
 ```
 
-`models/` is git-ignored except the shipped Brown reference constants (`models/reference_*.json`). Never commit weights.
+`models/` is git-ignored except the shipped constants (`models/reference_*.json`, `models/topic_anchor_*.json`). Derived caches such as `models/brown100_*.npy` are rebuilt automatically. Never commit weights.
 
 ## Keys
 
@@ -62,7 +62,7 @@ Add a variant under `test_models.variants` (Anthropic, or any OpenAI-compatible 
 
 ## Benchmark protocol: open conversation
 
-HollowBench scores are reported on this protocol; `config.yaml` is the reference protocol (paper replication). `config_open.yaml` switches to `protocol.mode: open_conversation` (no system prompt, names, scene or referee; random single-letter labels) and writes to `results_open_v4/`. Pass it to every step, e.g. `python run_bench.py --config config_open.yaml`, then `judge_quality.py` and `make_leaderboard.py` with `--config config_open.yaml --results results_open_v4`. With `protocol.early_stop` the judge also runs live during the simulation (its tokens count toward cost and `budget_usd`), so `HB_JUDGE_API_KEY` is needed for `run_bench.py` too. See `docs/methodology.md`.
+HollowBench scores are reported on this protocol; `config.yaml` is the reference protocol (paper replication). `config_open.yaml` switches to `protocol.mode: open_conversation` (no system prompt, names, scene or referee; random single-letter labels) and writes to `results_open_v5/`. Pass it to every step, e.g. `python run_bench.py --config config_open.yaml`, then `judge_quality.py` and `make_leaderboard.py` with `--config config_open.yaml --results results_open_v5`. With `protocol.early_stop` the judge also runs live during the simulation (its tokens count toward cost and `budget_usd`), so `HB_JUDGE_API_KEY` is needed for `run_bench.py` too. See `docs/methodology.md`.
 
 ## Website
 

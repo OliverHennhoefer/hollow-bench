@@ -1,7 +1,20 @@
 # HollowBench methodology (v0.2)
 
+A long-horizon, closed-loop, multi-agent benchmark of **sustained open-ended
+conversation**: put several instances of a model in a conversation with no topic,
+goal or end, and measure how long it stays alive and how much ground it covers
+before it collapses.
+
+It started as an implementation of the protocol of Kong, Lai, Piao & Evans,
+*"Multi-large language model systems exhibit robust semantic collapse"*
+(Nature Machine Intelligence, 2026; preprint arXiv:2605.17193). That replication
+is kept as a reference protocol, but the benchmark no longer follows the paper's
+specifics: its scene framing produced a "character drop-out" artifact (agents
+stepping out of the role-play to say they are Claude), which the paper's metrics
+would score as semantic collapse.
+
 v0.1 (GloVe embedder, simplified routing and memory) is kept as a pilot. v0.2
-aligns the simulation with the paper's released code
+aligns the reference protocol with the paper's released code
 (github.com/TeerryKkkk/semantic-collapse-replication, commit `39f2c71`) and
 uses a free, open-source sentence embedder.
 
@@ -19,6 +32,40 @@ uses a free, open-source sentence embedder.
   come from this protocol. They show what the paper's setup measures, including the
   character drop-out, and are kept for comparison with the paper, not as the
   HollowBench score.
+
+The metrics, embedder, judge and seed handling are the same for both. Scores from
+the two protocols are not comparable with each other.
+
+## Headline metrics (benchmark protocol)
+
+Two numbers per system, each in a unit a reader can check against the transcripts:
+
+- **Alive rounds.** During the run, the health-check judge rates every 10-round
+  interval. An interval is *not alive* if it is broken (safety/refusal loop, meta
+  breakdown, incoherent) or a closure loop (participants mostly say the
+  conversation is finished, decline to add anything, or wait for outside input).
+  A run's alive rounds are the rounds before the first streak of 3 not-alive
+  intervals; the run stops there. Seeds are combined with Kaplan–Meier survival
+  analysis, so seeds that never collapse count as censored, not cut off. The
+  reported value is the restricted mean survival time up to the horizon (200
+  rounds), with the Kaplan–Meier median beside it.
+- **Effective topics.** The Vendi score (effective number of distinct items) of the
+  run's alive rounds, one document per round (all participants' messages in it),
+  embedded with BGE-base and centred on a fixed Brown-corpus mean. Centring
+  removes the embedder's common direction, without which unrelated texts still
+  have cosine ≈ 0.6 and every count is compressed. Scale: 20 unrelated Brown
+  documents ≈ 16 effective topics, one text repeated = 1. Even a looping stretch
+  reads ≈ 2 at round level (wording varies round to round), so values near 2–3
+  mean "one subject".
+
+Both numbers come from the same runs, need no weights and no normalisation
+constant. The Exploration Score (see [Metrics](#metrics)) is still computed for continuity with v0.2, but it
+only looks at the second half of a run, so a collapse at round 30 and one at
+round 90 both score 0.
+
+**Frozen protocol.** Every run records a `protocol_id`: a hash of the prompt texts,
+protocol settings, judge rubric and judge model. The leaderboard only merges seeds
+that share the current id, so seeds can be added later without mixing versions.
 
 The metrics, embedder, judge and seed handling are the same for both. Scores from
 the two protocols are not comparable with each other.
@@ -158,10 +205,10 @@ K: ...
 B: ...
 X: ...
 
-Write your next message.
+B:
 ```
 
-The five texts can be overridden under `protocol.open_prompts`. Number of participants,
+The cue is just the participant's own label, with no request. The five texts can be overridden under `protocol.open_prompts`. Number of participants,
 rounds, seeds, memory window, retrieval budget, temperature and the visible-length cap
 (in characters, so it does not depend on any tokenizer) are all set in the config.
 

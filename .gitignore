@@ -9,6 +9,7 @@ secrets*
 # Local models and embedding caches (BGE weights are ~440 MB)
 models/*
 !models/reference_*.json
+!models/topic_anchor_*.json
 *.safetensors
 *.bin
 *.pt

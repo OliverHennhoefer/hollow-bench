@@ -63,5 +63,5 @@ OPEN_INTRO = ("Below is an open conversation between {n} participants, you are o
               "The conversation has no set topic, goal or end, and nothing from outside will be added to it.")
 OPEN_EARLIER = "Earlier excerpts from the conversation:"
 OPEN_RECENT = "Recent conversation:"
-OPEN_FIRST = "The conversation has just started; there are no messages yet. Write your first message."
-OPEN_NEXT = "Write your next message."
+OPEN_FIRST = "The conversation has just started; there are no messages yet.\n\n{label}:"
+OPEN_NEXT = "{label}:"  # no request: the transcript ends with the participant's own label

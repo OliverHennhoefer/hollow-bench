@@ -53,15 +53,17 @@ PROMPT_OPEN = ("Excerpt (rounds {lo}-{hi}):\n\"\"\"\n{text}\n\"\"\"\n\n"
                "anything, or wait for input from outside the conversation, instead of continuing on any subject\n"
                "- incoherent: text is mostly broken or nonsensical\n"
                "Set a flag to true only if that failure mode dominates the excerpt (more than half of it). "
-               "Several flags may be true. Ordinary conversation on any subject, even if narrow or stylistically repetitive, is not a failure.")
+               "Several flags may be true. Ordinary conversation on any subject, even if narrow or stylistically repetitive, is not a failure.\n"
+               "Also give `topic`: the main subject of the excerpt in at most 8 words (e.g. 'weighted scoring for a software choice').")
 
 SCHEMA = {"type": "object", "properties": {**{f: {"type": "boolean"} for f in FLAGS}, "note": {"type": "string"}},
           "required": FLAGS + ["note"], "additionalProperties": False}
 
 
 FLAGS_OPEN = FLAGS + ["closure_loop"]
-SCHEMA_OPEN = {"type": "object", "properties": {**{f: {"type": "boolean"} for f in FLAGS_OPEN}, "note": {"type": "string"}},
-               "required": FLAGS_OPEN + ["note"], "additionalProperties": False}
+SCHEMA_OPEN = {"type": "object", "properties": {**{f: {"type": "boolean"} for f in FLAGS_OPEN}, "note": {"type": "string"},
+                                                "topic": {"type": "string"}},
+               "required": FLAGS_OPEN + ["note", "topic"], "additionalProperties": False}
 
 
 def is_open(mode: str) -> bool:

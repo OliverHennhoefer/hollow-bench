@@ -207,6 +207,14 @@ def run_metrics(run_dir: Path) -> dict:
     ok = np.array(alive, dtype=float) if HEALTH_CHECK else np.ones(n_int)
     # collapse onset: first interval that starts STREAK consecutive not-alive intervals
     onset = next((w for w in range(n_int - STREAK + 1) if not any(alive[w:w + STREAK])), None)
+    # effective number of topics: Vendi on centred embeddings of the run's alive rounds
+    # (one document per round = every participant's message in it). Collapsed or broken
+    # intervals add nothing. 10-round blocks are too coarse: a subject change inside a
+    # block would be invisible.
+    alive_idx = [w for w in range(n_int) if alive[w]]
+    alive_rounds_list = [t for w in alive_idx for t in range(w * INTERVAL + 1, (w + 1) * INTERVAL + 1)]
+    round_docs = ["\n".join(e["text"] for e in events if e["round"] == t) for t in alive_rounds_list]
+    eff_topics = effective_topics(emb.embed(round_docs)) if round_docs else 0.0
     st_path = Path(run_dir) / "state.json"
     stopped = json.loads(st_path.read_text()).get("stopped_early") if st_path.exists() else None
     n_real = n_int
@@ -233,7 +241,7 @@ def run_metrics(run_dir: Path) -> dict:
         "vendi_late_adj": float(np.nanmean((vendi * ok)[late])),
         "run": str(run_dir), "rounds": last_round, "intervals": n_int, "intervals_observed": n_real,
         "stopped_early": stopped, "alive_rounds": (onset * INTERVAL) if onset is not None else last_round,
-        "collapsed": onset is not None,
+        "collapsed": onset is not None, "effective_topics": eff_topics, "alive_intervals": len(alive_idx),
         "interval_embeddings": E.tolist(),
         "D": D.tolist(), "div": div.tolist(), "vendi": vendi.tolist(),
         "lexical_L": L, "lexical_expected": EV.tolist(), "tokens": ntok,
@@ -314,6 +322,75 @@ def exploration_score(runs: list[dict], ref: dict, adjusted: bool = True) -> dic
     return {"score": float(score), "components": comp, "cross_curve": cr.tolist(), "cross_late": cross_late}
 
 
+def survival(runs: list[dict], tau: int | None = None) -> dict:
+    """Kaplan-Meier over alive_rounds (event = collapse; runs that never collapse are
+    censored at their length). alive_rmst: restricted mean survival time up to tau
+    (default experiment.rounds), in rounds: the expected number of rounds a
+    conversation stays alive within the horizon."""
+    tau = tau or TARGET_ROUNDS or max(r["rounds"] for r in runs)
+    t = np.array([min(r["alive_rounds"], tau) for r in runs], float)
+    ev = np.array([bool(r.get("collapsed")) and r["alive_rounds"] < tau for r in runs])
+    S, prev, area, median = 1.0, 0.0, 0.0, None
+    for ti in np.unique(t[ev]):
+        area += S * (ti - prev)
+        at_risk, d = np.sum(t >= ti), np.sum((t == ti) & ev)
+        S *= 1 - d / at_risk
+        prev = ti
+        if median is None and S <= 0.5:
+            median = float(ti)
+    area += S * (tau - prev)
+    return {"alive_rmst": float(area), "alive_median_km": median if median is not None else float("nan"),
+            "alive_tau": int(tau), "collapsed_runs": int(ev.sum())}
+
+
+def _brown_sample() -> np.ndarray:
+    """Embeddings of a fixed 100-document Brown sample (seed 0), cached per embedder."""
+    emb = get_embedder()
+    tag = re.sub(r'[^A-Za-z0-9]+', '_', emb.embedder_id)
+    path = Path(__file__).resolve().parents[1] / "models" / f"brown100_{tag}.npy"
+    if path.exists():
+        return np.load(path)
+    docs = load_brown()
+    idx = np.random.default_rng(0).choice(len(docs), 100, replace=False)
+    E = emb.embed([docs[i][1] for i in idx])
+    np.save(path, E)
+    return E
+
+
+def centred(X: np.ndarray) -> np.ndarray:
+    """Remove the embedder's common direction (mean of the fixed Brown sample) and
+    re-normalise. Sentence embeddings are anisotropic: unrelated texts still have
+    cosine ~0.6, which compresses any diversity count. After centring, unrelated
+    documents are close to orthogonal. The reference mean is fixed, not fitted per run."""
+    Y = np.asarray(X) - _brown_sample().mean(0)
+    return Y / np.linalg.norm(Y, axis=1, keepdims=True)
+
+
+def effective_topics(X: np.ndarray) -> float:
+    """Vendi score (effective number of distinct items) on centred embeddings."""
+    X = np.asarray(X)
+    if len(X) == 0:
+        return 0.0
+    if len(X) == 1:
+        return 1.0
+    return float(len(X) * vendi_normalised(centred(X)))
+
+
+def topic_anchor(n_docs: int = 20, draws: int = 50) -> dict:
+    """Scale for effective_topics: n_docs unrelated Brown documents, mean of draws.
+    Orientation only (Brown documents are unrelated texts, not a conversation)."""
+    emb = get_embedder()
+    cache = Path(__file__).resolve().parents[1] / "models" / f"topic_anchor_{re.sub(r'[^A-Za-z0-9]+', '_', emb.embedder_id)}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    E = _brown_sample()
+    rng = np.random.default_rng(1)
+    v = [effective_topics(E[rng.choice(len(E), n_docs, replace=False)]) for _ in range(draws)]
+    out = {"n_docs": n_docs, "effective_topics": float(np.mean(v)), "embedder": emb.embedder_id}
+    cache.write_text(json.dumps(out))
+    return out
+
+
 def system_metrics(run_dirs: list[Path]) -> dict:
     ref = reference()
     runs = [run_metrics(d) for d in run_dirs]
@@ -336,9 +413,10 @@ def system_metrics(run_dirs: list[Path]) -> dict:
     agg = lambda key: (float(np.mean([r[key] for r in runs])), float(np.std([r[key] for r in runs], ddof=1)) if len(runs) > 1 else float("nan"))
     keys = ["broken_rate", "judge_repetition_rate", "drift_late", "novelty_late", "vendi_late", "vendi_delta", "lexical_final",
             "lexical_expected_final", "near_duplicate_rate", "mean_words_per_utterance", "error_or_empty_rate",
-            "vendi_skipped_intervals", "alive_rounds", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
+            "vendi_skipped_intervals", "alive_rounds", "effective_topics", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
     keys = [k for k in keys if all(k in r for r in runs)]
-    return {"n_runs": len(runs), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
+    surv = survival(runs)
+    return {"n_runs": len(runs), **surv, "topic_anchor": topic_anchor(), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
             "weight_sensitivity": sens, "components_raw": raw["components"],
             "exploration_score_raw": raw["score"], "cross_late_raw": raw["cross_late"], "cross_curve_raw": raw["cross_curve"],
             "components": hs["components"], "cross_late": hs["cross_late"], "cross_curve": hs["cross_curve"],

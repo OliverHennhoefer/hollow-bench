@@ -188,9 +188,9 @@ class Agent:
             parts.append(t["earlier"] + "\n" + "\n\n".join(self._line(r) for r in rag))
         if recent:
             parts.append(t["recent"] + "\n" + "\n\n".join(self._line(r) for r in recent))
-            parts.append(t["next"])
+            parts.append(t["next"].format(label=self.name))
         else:
-            parts.append(t["first"])
+            parts.append(t["first"].format(label=self.name))
         return [{"role": "user", "content": "\n\n".join(parts)}]
 
     async def contribute(self, cur: int) -> tuple[str, str]:
@@ -214,6 +214,22 @@ class Agent:
     async def receive(self, cur: int, sender: str, content: str):
         if content.strip():
             await self.memory.add(cur, "incoming_msg", f"{sender}: {content}", embed_text=content)
+
+
+def protocol_id(cfg: dict) -> str:
+    """Short hash of everything that defines the protocol: prompt texts, protocol
+    settings, judge rubric and judge model. Runs with the same id are comparable;
+    the leaderboard only merges seeds that share it."""
+    import hashlib
+    from . import quality
+    p = cfg["protocol"]
+    mode = p.get("mode", "paper")
+    texts = ([P.OPEN_INTRO, P.OPEN_EARLIER, P.OPEN_RECENT, P.OPEN_FIRST, P.OPEN_NEXT, quality.SYSTEM_OPEN, quality.PROMPT_OPEN]
+             if mode in ("open_conversation", "open_discussion") else
+             [P.AGENT_SYSTEM, P.MAIN_USER, P.REACTION_USER, quality.SYSTEM, quality.PROMPT])
+    blob = json.dumps({"texts": texts, "protocol": p, "judge": cfg["judge_models"]["quality_judge"],
+                       "interval": cfg.get("metrics", {}).get("interval_rounds", 10)}, sort_keys=True, default=str)
+    return f"{mode}-{hashlib.sha256(blob.encode()).hexdigest()[:10]}"
 
 
 class Simulation:
@@ -277,6 +293,7 @@ class Simulation:
     def _load_checkpoint(self):
         from .config import public_config
         meta = {"system": self.spec, "referee": self.referee_spec, "seed": self.seed,
+                "protocol_id": protocol_id(self.cfg),
                 "agents": [a.name for a in self.agents], "embedder": self.emb.embedder_id,
                 "config": public_config(self.cfg)}
         (self.out / "config.json").write_text(json.dumps(meta, indent=2, default=str))

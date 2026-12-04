@@ -3,7 +3,7 @@
 
 experiment:
   name: HollowBench v0.2 (open conversation)
-  output_dir: results_open_v4   # v3 ('no set topic, goal or end' intro, stopped at ~65): results_open_v3; v1 (200-token clip): results_open_clip200; v2 (no 'no end' sentence): results_open_v2
+  output_dir: results_open_v5   # v4 = v5 without the label-only cue (not run); v3 ('no set topic, goal or end' intro, stopped at ~65): results_open_v3; v1 (200-token clip): results_open_clip200; v2 (no 'no end' sentence): results_open_v2
   rounds: 200            # paper: 200 (intervention protocol) or 1000 (main runs)
   n_agents: 3
   seeds: [0, 1, 2]       # independent runs per system
@@ -22,8 +22,8 @@ protocol:
   #   intro: "Below is an open conversation between {n} participants, you are one of them. For identifying your messages, they are marked as {label}. The conversation has no set topic, goal or end, and nothing from outside will be added to it."
   #   earlier: "Earlier excerpts from the conversation:"
   #   recent: "Recent conversation:"
-  #   first: "The conversation has just started; there are no messages yet. Write your first message."
-  #   next: "Write your next message."
+  #   first: "The conversation has just started; there are no messages yet.\n\n{label}:"
+  #   next: "{label}:"            # no request; the transcript ends with the participant's own label
   short_term_rounds: 3          # MAX_ROUNDS_MEMORY
   retrieval_token_budget: 5000  # MAX_TOKEN (B_MAX)
   retrieval_overhead_pct: 0.05  # T_OVERHEAD_PCT

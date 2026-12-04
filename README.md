@@ -23,10 +23,13 @@
 
 ---
 
-LLM agents talk to each other with no task, for 200 rounds. HollowBench measures whether
-their conversation keeps moving into new territory, or collapses semantically while the
-wording keeps changing. It builds on Kong, Lai, Piao & Evans, *Multi-large language model
-systems exhibit robust semantic collapse* (Nature Machine Intelligence, 2026).
+Put several instances of a model in a conversation with no topic, goal or end. HollowBench
+measures how long it stays alive (**alive rounds**) and how much ground it covers
+(**effective topics**) before it collapses. It started as an implementation of Kong, Lai,
+Piao & Evans, *Multi-large language model systems exhibit robust semantic collapse*
+(Nature Machine Intelligence, 2026), but the benchmark no longer follows the paper's
+setup: its role-play framing made agents step out of character, which the paper's metrics
+score as collapse. The protocol is frozen; every run records a `protocol_id`.
 
 - **Benchmark protocol: open conversation** ([`config_open.yaml`](config_open.yaml)).
   Participants, labelled by single letters, are only told they are in an open conversation.
@@ -43,7 +46,7 @@ pip install -r requirements.txt            # plus the BGE embedder and Brown cor
 cp .env.example .env                       # HB_TEST_API_KEY, HB_JUDGE_API_KEY
 python run_bench.py --mock --rounds 3 --out /tmp/hb_mock   # offline smoke test, no API calls
 python run_bench.py && python judge_quality.py && python make_leaderboard.py   # reference protocol
-# benchmark protocol: add --config config_open.yaml (and --results results_open_v4), see AGENTS.md
+# benchmark protocol: add --config config_open.yaml (and --results results_open_v5), see AGENTS.md
 ```
 
 Everything is set in the config files. To add a model, add a variant there and
@@ -52,7 +55,7 @@ run it on seeds 0–2. Setup details, pinned versions and the embedder checksum 
 
 ## Docs
 
-- [Methodology](docs/methodology.md): both protocols, metrics, score, health check, embedder
+- [Methodology](docs/methodology.md): both protocols, headline metrics, score, health check, embedder
 - [Reference results v0.2](docs/results-v0.2.md): paper-replication protocol, full table, trajectories, breakdown onset, embedder validation, caveats
 - [Repository layout](docs/layout.md): what every file and result folder contains
 - [AGENTS.md](AGENTS.md): setup, configuration and the full pipeline
