@@ -7,14 +7,14 @@ does not remove it.
 
 [Benchmark protocol](methodology.md#benchmark-protocol-open-conversation), 3 participants, up to 200 rounds, early stop after 3
 non-alive 10-round intervals. Claude Haiku 5.5 at three thinking settings (3 seeds
-each) and Claude Sonnet 5.5 with thinking off (2 seeds), $6.80 in all.
+each) and Claude Sonnet 5.5 with thinking off (2 seeds), $7.19 in all including the judge (the effort-low seeds are reused from the previous run).
 
 | System | Alive rounds per seed | Mean alive rounds (RMST, τ = 200) | KM median | Effective topics | $ / seed |
 |---|---|---|---|---|---|
 | Haiku 5.5, thinking off | 11, 10, 2 | 7.7 | 10 | 5.2 | 0.11 |
 | Haiku 5.5, effort low | 9, 7, 15 | 10.3 | 9 | 5.6 | 0.11 |
-| Haiku 5.5, effort high | 45, 49, 30+ | ≥ 47 | 45 | 6.2 | 0.28 |
-| Sonnet 5.5, thinking off | 51, 6 | 28.5 | 6 | 5.4 | 2.84 |
+| Haiku 5.5, effort high | 45, 49, 30+ | ≥ 47 | 45 | 6.2 | 0.29 |
+| Sonnet 5.5, thinking off | 51, 6 | 28.5 | 6 | 5.4 | 2.83 |
 
 "30+": that seed was still 80% substantive at round 30 (the participants were
 designing an experiment and working through its power analysis) and was stopped

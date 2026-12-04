@@ -43,7 +43,7 @@
     ]
   },
   "2026-12-04": {
-    "intro": "From the 4 Dec 2026 run: open-conversation protocol, 3 participants, up to 200 rounds. Claude Haiku 5.5 at three thinking settings (3 seeds each) and Claude Sonnet 5.5 with thinking off (2 seeds), $6.80 in all.",
+    "intro": "From the 4 Dec 2026 run: open-conversation protocol, 3 participants, up to 200 rounds. Claude Haiku 5.5 at three thinking settings (3 seeds each) and Claude Sonnet 5.5 with thinking off (2 seeds), $7.19 in all including the judge (the effort-low seeds are reused from the previous run).",
     "items": [
       {
         "title": "They wrap up",
