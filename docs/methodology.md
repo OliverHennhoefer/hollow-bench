@@ -200,7 +200,7 @@ Uncertainty and robustness (`results/robustness.md`):
 - per-setting generation statistics: clip fraction, empty responses, refusals,
   stop reasons, visible-length percentiles, thinking tokens per call.
 
-Not scored: Vendi change early→late, near-duplicate rate (a main turn with
+Also reported, outside the score: Vendi change early→late, near-duplicate rate (a main turn with
 cos > 0.95 to one of the speaker's last 10 turns), vocabulary vs. the unigram
 reference, cost. The v0.1 collapse half-life was dropped: an exponential fit
 on 20 intervals was not reliable.
