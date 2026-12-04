@@ -208,7 +208,6 @@ const PANELS = [
   { k: "drift", t: "Distance from the start", sub: "How far the conversation’s meaning has moved from its first 10 rounds (embedding distance, 0 = same subject).", f: v => v.toFixed(2) },
   { k: "vendi", t: "Variety within an interval", sub: "How many different things the 30 messages of an interval say, as a share of 30 (Vendi score). Low means they all say the same thing.", f: v => v.toFixed(3) },
   { k: "novelty", t: "Novelty", sub: "How far each interval’s meaning moves from the previous one. Near 0 means nothing new is being said.", f: v => v.toFixed(3) },
-  { k: "echo", t: "Repeated phrasing", sub: "Share of each interval’s wording (three-word phrases) that already appeared earlier in the conversation. Rises when participants repeat themselves, as in a wrap-up loop. Shown for context; it does not affect the ranking.", f: v => Math.round(v * 100) + "%", yMin: 0, yMax: 1 },
 ];
 
 function initCharts() {
