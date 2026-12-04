@@ -59,7 +59,7 @@
       },
       {
         "title": "Opus wraps up and restarts",
-        "body": "About 40% of Opus 5.5’s messages are closing messages in every interval, yet someone keeps opening a new subject, so only one interval dipped below half substantive (43%) and the conversation recovered. It covers the most ground (8.5 effective topics) and was still alive when the budget cap stopped it at round 52. One seed, so its numbers are not comparable with the others."
+        "body": "About 40% of Opus 5.5’s messages are closing messages in every interval, yet someone keeps opening a new subject, so only one interval dipped below half substantive (43%) and the conversation recovered. It covers the most ground (8.5 effective topics) and was still alive when the budget cap stopped it at round 52. One seed so far, still alive when stopped, so its 52 rounds are a lower bound."
       },
       {
         "title": "Saying there is no end doesn’t help",

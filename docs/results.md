@@ -22,7 +22,7 @@ each), Claude Sonnet 5.5 with thinking off (2 seeds) and Claude Opus 5.5 at effo
 designing an experiment and working through its power analysis) and was stopped
 there for budget; it counts as censored, so the mean is a lower bound. The Opus seed
 was stopped at round 52 by the budget cap, still alive. With one censored seed it has
-no KM median, and its mean is not comparable with the other rows.
+no KM median, and its mean is a lower bound from a single seed.
 
 - **More thinking delays the wrap-up.** Every Haiku run on high effort (18 to 49
   rounds) outlived every run on off or low (2 to 15).

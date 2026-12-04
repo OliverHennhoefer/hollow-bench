@@ -36,16 +36,11 @@ const horizon = () => meta?.rounds || 200;
 // a seed stopped before the horizon without wrapping up is censored: the restricted mean is then a lower bound
 const lowerBound = r => (r.seeds || []).some(s => !s.collapsed && isNum(s.rounds) && s.rounds < horizon());
 
-// a single seed gives no spread and (if censored) no KM median: shown below the ranked rows, not compared
-const MIN_SEEDS = 2;
-const isRanked = r => isNum(r.n_runs) && r.n_runs >= MIN_SEEDS;
-
 function drawLeaderboard() {
   const ranked = board.slice().sort((a, b) => (b.alive_rmst ?? -1) - (a.alive_rmst ?? -1));
   let list = ranked;
   if (state.sort && state.sort !== "alive_rmst") list = ranked.slice().sort((a, b) => state.sortDir * ((a[state.sort] ?? -1e9) - (b[state.sort] ?? -1e9)));
   if (state.sort === "alive_rmst" && state.sortDir === 1) list = ranked.slice().reverse();
-  list = [...list.filter(isRanked), ...list.filter(r => !isRanked(r))];
   const H = horizon();
 
   const thead = el("thead", {}, el("tr", {}, COLS.map(c => {
@@ -57,22 +52,15 @@ function drawLeaderboard() {
     return th;
   })));
   const tbody = el("tbody");
-  let sepDone = false;
   for (const r of list) {
-    const un = !isRanked(r);
-    if (un && !sepDone) {
-      sepDone = true;
-      tbody.append(el("tr", { class: "sep" }, el("td", { colspan: COLS.length }, "Not ranked: one seed, so no spread and no comparison with the rows above")));
-    }
-    const tr = el("tr", un ? { class: "unranked" } : {});
+    const tr = el("tr");
     const variant = r.label.split("·");
     const seeds = isNum(r.n_runs) ? `n=${r.n_runs}` : "";
     const sub = [variant.slice(1).join("·").trim(), seeds].filter(Boolean).join(" · ");
     tr.append(el("td", { class: "l sys" }, variant[0].trim(), sub ? el("small", {}, sub) : null));
     const lb = lowerBound(r);
     tr.append(el("td", { class: "alive", title: lb ? "Lower bound: a seed was stopped before the horizon without wrapping up (censored)." : `Kaplan–Meier restricted mean up to round ${r.alive_tau ?? H}` },
-      el("span", { class: "score num" }, (lb ? "≥" : "") + fmt(r.alive_rmst, 0)),
-      un ? el("small", {}, "not comparable") : null));
+      el("span", { class: "score num" }, (lb ? "≥" : "") + fmt(r.alive_rmst, 0))));
     tr.append(el("td", { class: "bar" }, aliveBar(r)));
     for (const c of COLS.slice(3)) tr.append(el("td", { class: "num" }, c.f(r[c.k], r)));
     tbody.append(tr);
