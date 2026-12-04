@@ -327,7 +327,12 @@ def survival(runs: list[dict], tau: int | None = None) -> dict:
     censored at their length). alive_rmst: restricted mean survival time up to tau
     (default experiment.rounds), in rounds: the expected number of rounds a
     conversation stays alive within the horizon."""
-    tau = tau or TARGET_ROUNDS or max(r["rounds"] for r in runs)
+    # follow-up: a collapsed run is observed to the end (the event happened); a run that
+    # never collapsed is observed only up to its last round. tau never exceeds follow-up,
+    # so short uncollapsed runs are not credited with survival they were not observed for.
+    target = TARGET_ROUNDS or max(r["rounds"] for r in runs)
+    follow = [target if r.get("collapsed") else r["rounds"] for r in runs]
+    tau = min(tau or target, max(follow))
     t = np.array([min(r["alive_rounds"], tau) for r in runs], float)
     ev = np.array([bool(r.get("collapsed")) and r["alive_rounds"] < tau for r in runs])
     S, prev, area, median = 1.0, 0.0, 0.0, None
