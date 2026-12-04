@@ -24,12 +24,11 @@ const COLS = [
   { k: "shell", t: "", cls: "shell" },
   { k: "label", t: "System", cls: "l" },
   { k: "alive_rmst", t: "Alive rounds", sort: true },
-  { k: "bar", t: "" },
+  { k: "bar", t: "0 – 100 rounds", cls: "bar-h" },
   { k: "alive_median_km", t: "KM median", sort: true, f: v => fmt(v, 0) },
   { k: "effective_topics", t: "Effective topics", sort: true, f: v => fmt(v, 1) },
   { k: "collapsed_runs", t: "Wrapped up", sort: true, f: (v, r) => isNum(v) ? `${v} / ${r.n_runs}` : "–" },
   { k: "substantive_share", t: "Substantive", sort: true, f: v => pct(v) },
-  { k: "words_per_turn", t: "Words / msg", sort: true, f: v => fmt(v, 0) },
   { k: "thinking_tokens_per_run", t: "Thinking tok / seed", sort: true, f: kfmt },
   { k: "cost_usd_per_run", t: "$ / seed", sort: true, f: v => usd(v) },
 ];
@@ -65,8 +64,8 @@ function drawLeaderboard() {
     const perSeed = (r.seeds || []).map(s => s.alive_rounds + (s.collapsed ? "" : "+")).join(", ");
     tr.append(el("td", { class: "alive", title: lb ? "Lower bound: a seed was stopped before the horizon without wrapping up (censored)." : `Kaplan–Meier restricted mean up to round ${r.alive_tau ?? H}` },
       el("span", { class: "score num" }, (lb ? "≥" : "") + fmt(r.alive_rmst, 0)),
-      perSeed ? el("small", { class: "num" }, perSeed) : null));
-    tr.append(el("td", { class: "bar" }, aliveBar(r, H)));
+      perSeed ? el("div", { class: "seeds num" }, "seeds " + perSeed.replaceAll(", ", " · ")) : null));
+    tr.append(el("td", { class: "bar" }, aliveBar(r)));
     for (const c of COLS.slice(4)) tr.append(el("td", { class: "num" }, c.f(r[c.k], r)));
     tbody.append(tr);
   }
@@ -81,15 +80,21 @@ function shell(v, H) {
 }
 
 // bar: restricted mean alive rounds on the 0..horizon scale; dots: each seed (open dot = still alive when stopped)
-function aliveBar(r, H) {
-  const W = 180, Hh = 22, X = v => (Math.min(v, H) / H) * W;
+const BAR_MAX = 100;
+function aliveBar(r) {
+  const W = 160, Hh = 22, H = BAR_MAX, X = v => (Math.min(v, H) / H) * W;
   const g = svg("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "aria-hidden": "true" });
   g.append(svg("rect", { x: 0, y: 7, width: W, height: 8, fill: "var(--surface-2)" }));
+  for (const t of [25, 50, 75]) g.append(svg("line", { x1: X(t), x2: X(t), y1: 5, y2: 17, stroke: "var(--line)" }));
   if (isNum(r.alive_rmst)) g.append(svg("rect", { x: 0, y: 7, width: Math.max(1, X(r.alive_rmst)), height: 8, fill: r.color }));
-  for (const s of r.seeds || []) {
+  const placed = [];
+  for (const s of (r.seeds || []).slice().sort((a, b) => a.alive_rounds - b.alive_rounds)) {
     if (!isNum(s.alive_rounds)) continue;
     const cx = Math.max(3.5, Math.min(W - 3.5, X(s.alive_rounds)));
-    g.append(svg("circle", { cx, cy: 11, r: 3, fill: s.collapsed ? "var(--text)" : "var(--bg, #fff)", stroke: "var(--text)", "stroke-width": 1.2 }));
+    const near = placed.filter(x => Math.abs(x - cx) < 6).length;
+    placed.push(cx);
+    const cy = 11 + (near % 2 ? -6 : near ? 6 : 0);
+    g.append(svg("circle", { cx, cy, r: 3, fill: s.collapsed ? "var(--text)" : "var(--bg, #fff)", stroke: "var(--text)", "stroke-width": 1.2 }));
   }
   return g;
 }

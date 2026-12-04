@@ -488,3 +488,7 @@ footer pre { font-family: var(--mono); }
 .specimen-head { flex-wrap: nowrap; }
 .specimen-head > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .specimen-head > span:last-child { white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+
+/* open-protocol leaderboard */
+.lb td.alive .seeds { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); margin-top: 5px; }
+.lb th.bar-h { text-align: left; text-transform: none; letter-spacing: 0; }
