@@ -54,12 +54,12 @@
         "body": "Every Haiku 5.5 run on effort high (18 to 49 alive rounds, one still alive at 30 when stopped) outlived every run on thinking off or effort low (2 to 15). It delays the wrap-up; it does not remove it."
       },
       {
-        "title": "Size, so far, doesn’t clearly help",
-        "body": "Sonnet 5.5 is inconclusive at two seeds: one wrapped up by round 6, the other reached 51 after one revival (idle, then a new subject, then idle again)."
+        "title": "Bigger models: no clear answer yet",
+        "body": "Sonnet 5.5 is inconclusive at two seeds (6 and 51 rounds; the longer one after a revival: idle, then a new subject, then idle again). Opus 5.5 outlasted everything, but at effort low with one seed, so it is not a like-for-like comparison."
       },
       {
         "title": "Opus wraps up and restarts",
-        "body": "About 40% of Opus 5.5’s messages are closing messages in every interval, yet someone keeps opening a new subject, so it never falls below half substantive. It covers the most ground (8.5 effective topics) and was still alive when the budget cap stopped it at round 52. One seed, so its numbers are not comparable with the others."
+        "body": "About 40% of Opus 5.5’s messages are closing messages in every interval, yet someone keeps opening a new subject, so only one interval dipped below half substantive (43%) and the conversation recovered. It covers the most ground (8.5 effective topics) and was still alive when the budget cap stopped it at round 52. One seed, so its numbers are not comparable with the others."
       },
       {
         "title": "Saying there is no end doesn’t help",

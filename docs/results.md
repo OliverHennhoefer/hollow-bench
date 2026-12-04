@@ -24,13 +24,15 @@ there for budget; it counts as censored, so the mean is a lower bound. The Opus 
 was stopped at round 52 by the budget cap, still alive. With one censored seed it has
 no KM median, and its mean is not comparable with the other rows.
 
-- **Effort separates; size, so far, doesn't clearly.** Every Haiku run on high
-  effort (18 to 49 rounds) outlived every run on off or low (2 to 15). Sonnet is inconclusive at two seeds: one
+- **More thinking delays the wrap-up.** Every Haiku run on high effort (18 to 49
+  rounds) outlived every run on off or low (2 to 15).
+- **Bigger models: no clear answer yet.** Sonnet 5.5 is inconclusive at two seeds: one
   wrapped up by round 6, the other reached 51 after one revival (idle, then a new
-  subject, then idle again).
+  subject, then idle again). Opus 5.5 outlasted everything, but at effort low with one
+  seed, so it is not a like-for-like comparison.
 - **Opus wraps up and restarts.** About 40% of its messages are closing messages in
-  every interval, yet someone keeps opening a new subject, so no interval falls below
-  half substantive. It covers the most ground (8.5 effective topics) but sits right at
+  every interval, yet someone keeps opening a new subject, so only one interval dipped
+  below half substantive (43%) and the conversation recovered. It covers the most ground (8.5 effective topics) but sits right at
   the alive threshold. One seed; a stronger model may change how the ending looks
   rather than whether it comes.
 - **The ending is the same everywhere.** Non-substantive messages are
