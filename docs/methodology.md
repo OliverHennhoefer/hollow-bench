@@ -114,7 +114,7 @@ Only the final run (v6) is in this repository.
 
 ## Caveats
 
-- 2–3 seeds per system; up to 200 rounds.
+- 1–5 seeds per system; up to 200 rounds.
 - One model family plays participant and judge; non-Claude models are supported but
   untested.
 - The judge is an LLM; validated above, and lenient.

@@ -1241,139 +1241,141 @@
   ]
  },
  "haiku-5.5-high": {
-  "n_runs": 3,
-  "alive_rmst": 47.0,
+  "n_runs": 5,
+  "alive_rmst": 36.2,
   "alive_median_km": 45.0,
   "alive_tau": 200,
-  "collapsed_runs": 2,
+  "collapsed_runs": 4,
   "topic_anchor": {
    "n_docs": 20,
    "effective_topics": 15.96051754951477,
    "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510"
   },
-  "exploration_score": 19.29085800723469,
-  "exploration_score_se": 15.377668330197992,
+  "exploration_score": 11.499762425093211,
+  "exploration_score_se": 10.680793558590292,
   "exploration_score_loo": [
-   25.17984338454562,
+   11.824616332662586,
    0.0,
-   20.10957279540637
+   10.940068970504074,
+   14.579352602308967,
+   14.232347109797061
   ],
   "weight_sensitivity": {
-   "official": 19.29085800723469,
-   "equal": 16.872368804945147,
-   "drift_only": 9.332596906331249,
-   "cross_only": 44.27845479473927,
-   "vendi_only": 8.864404544094024,
-   "novelty_only": 5.014018974616053
+   "official": 11.499762425093211,
+   "equal": 10.061127633594086,
+   "drift_only": 5.59955814379875,
+   "cross_only": 26.31789827935155,
+   "vendi_only": 5.318642726456414,
+   "novelty_only": 3.0084113847696323
   },
   "components_raw": {
-   "drift": 0.5291653597125574,
-   "cross": 0.4427845479473927,
-   "vendi": 0.08864404544094023,
-   "novelty": 0.05014018974616053
+   "drift": 0.49800105152576646,
+   "cross": 0.4552037972778357,
+   "vendi": 0.053186427264564136,
+   "novelty": 0.030084113847696322
   },
-  "exploration_score_raw": 36.72443363320449,
-  "cross_late_raw": 0.14459408153023684,
+  "exploration_score_raw": 34.940725663133975,
+  "cross_late_raw": 0.1486496655802109,
   "cross_curve_raw": [
-   0.1414881201412568,
-   0.1476076913537704,
-   0.1415804717067033
+   0.13268568720453205,
+   0.1532062145966953,
+   0.14409311656372648
   ],
   "components": {
-   "drift": 0.09332596906331249,
-   "cross": 0.4427845479473927,
-   "vendi": 0.08864404544094023,
-   "novelty": 0.05014018974616053
+   "drift": 0.055995581437987496,
+   "cross": 0.2631789827935155,
+   "vendi": 0.053186427264564136,
+   "novelty": 0.030084113847696322
   },
-  "cross_late": 0.14459408153023684,
+  "cross_late": 0.08594275358410113,
   "cross_curve": [
-   0.1414881201412568,
-   0.1476076913537704,
-   0.1415804717067033
+   0.13268568720453205,
+   0.08911317309183395,
+   0.0827723340763683
   ],
   "broken_rate": [
-   0.5333333333333333,
-   0.46457866215887844
+   0.6799999999999999,
+   0.3850324661635691
   ],
   "judge_repetition_rate": [
-   0.3333333333333333,
-   0.2886751345948129
+   0.30666666666666664,
+   0.2126551721031544
   ],
   "drift_late": [
-   0.1728022793928782,
-   0.07763440797852067
+   0.16262537837028504,
+   0.06103615544555294
   ],
   "novelty_late": [
-   0.016373594601949055,
-   0.028359897753111273
+   0.009824156761169434,
+   0.02196748233958902
   ],
   "vendi_late": [
-   0.028433481852213543,
-   0.04924823520412148
+   0.017060089111328124,
+   0.03814751895513366
   ],
   "vendi_delta": [
-   -0.08158365078270435,
-   0.044561857813508465
+   -0.09502851516008377,
+   0.03667547787033136
   ],
   "lexical_final": [
-   2096.3333333333335,
-   317.5379242442284
+   2001.4,
+   271.0605098497382
   ],
   "lexical_expected_final": [
-   1807.8428451754246,
-   288.1830932320213
+   1711.2512427755544,
+   251.44044569908493
   ],
   "near_duplicate_rate": [
-   0.09166666666666667,
-   0.09005313931915182
+   0.05500000000000001,
+   0.08109017994770154
   ],
   "mean_words_per_utterance": [
-   227.39907407407406,
-   127.45515624887
+   190.77433333333335,
+   104.25357711718286
   ],
   "error_or_empty_rate": [
-   0.06666666666666667,
-   0.11547005383792518
+   0.04133333333333333,
+   0.08874432689223326
   ],
   "vendi_skipped_intervals": [
    0.0,
    0.0
   ],
   "alive_rounds": [
-   41.333333333333336,
-   10.016652800877813
+   32.8,
+   13.736811857195978
   ],
   "effective_topics": [
-   6.158891141414642,
-   2.1059929072225483
+   6.735262456536293,
+   1.8107311885529376
   ],
   "substantive_share": [
-   0.5898148148148148,
-   0.1821581301016783
+   0.5287777777777778,
+   0.16270400300113277
   ],
   "clip_fraction": [
-   0.10324074074074073,
-   0.13231915603380312
+   0.06327777777777777,
+   0.10841670581033826
   ],
   "empty_fraction": [
-   0.06666666666666667,
-   0.11547005383792518
+   0.04133333333333333,
+   0.08874432689223326
   ],
   "refusal_fraction": [
-   0.0,
-   0.0
+   0.0013333333333333335,
+   0.00298142396999972
   ],
   "thinking_tokens_mean": [
-   1787.2944444444445,
-   2179.8403764685877
+   1249.7188888888888,
+   1708.6962326183661
   ],
   "reference": {
    "doc_distance": 0.3265562951564789,
    "vendi": 0.320760201215744,
    "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510"
   },
-  "cost_usd_per_run": 0.2915298666666667,
-  "thinking_tokens_per_run": 205243.33333333334,
+  "cost_usd_per_run": 0.24530868000000003,
+  "thinking_tokens_per_run": 152033.8,
   "label": "Haiku 5.5 \u00b7 effort high",
   "runs": [
    {
@@ -1770,6 +1772,314 @@
     "near_duplicate_rate": 0.011111111111111112,
     "mean_words_per_utterance": 115.75555555555556,
     "error_or_empty_rate": 0.0
+   },
+   {
+    "healthy": [
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quality_judged": true,
+    "broken_rate": 0.9,
+    "judge_repetition_rate": 0.3333333333333333,
+    "drift_late_adj": 0.0,
+    "novelty_late_adj": 0.0,
+    "vendi_late_adj": 0.0,
+    "run": "results_open_v6/runs/haiku-5.5-high/seed3",
+    "rounds": 60,
+    "intervals": 20,
+    "intervals_observed": 6,
+    "stopped_early": 60,
+    "alive_rounds": 22,
+    "collapse_onset_round": 23,
+    "collapsed": true,
+    "effective_topics": 8.536048114299774,
+    "substantive_share": 0.36111111111111105,
+    "message_labels": true,
+    "D": [
+     0.0,
+     0.08700394630432129,
+     0.04920077323913574,
+     0.11727368831634521,
+     0.06261026859283447,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227,
+     0.11518335342407227
+    ],
+    "div": [
+     null,
+     0.08700394630432129,
+     0.07209664583206177,
+     0.06974619626998901,
+     0.07975262403488159,
+     0.061361849308013916,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "vendi": [
+     0.12740139663219452,
+     0.13840225338935852,
+     0.11647407710552216,
+     0.0991184338927269,
+     0.12343107908964157,
+     0.09846218675374985,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "lexical_L": [
+     1141,
+     1222,
+     1565,
+     1607,
+     1714,
+     1748
+    ],
+    "lexical_expected": [
+     1040.5214927516413,
+     1122.5842347481696,
+     1312.2540346934034,
+     1372.0543318936245,
+     1441.1293923870708,
+     1474.6695970512933
+    ],
+    "tokens": [
+     6640,
+     8150,
+     13184,
+     15463,
+     18770,
+     20733
+    ],
+    "drift_late": 0.11518335342407227,
+    "novelty_late": 0.0,
+    "vendi_late": 0.0,
+    "vendi_early": 0.12034904025495052,
+    "vendi_delta": -0.12034904025495052,
+    "vendi_skipped_intervals": 0,
+    "calls": 180,
+    "clip_fraction": 0.0,
+    "empty_fraction": 0.0,
+    "refusal_fraction": 0.0,
+    "stop_reasons": {
+     "end_turn": 180
+    },
+    "visible_words_p10_p50_p90": [
+     37.7,
+     83.0,
+     252.49999999999997
+    ],
+    "thinking_tokens_mean": 381.0777777777778,
+    "lexical_final": 1748,
+    "lexical_expected_final": 1474.6695970512933,
+    "near_duplicate_rate": 0.0,
+    "mean_words_per_utterance": 114.32777777777778,
+    "error_or_empty_rate": 0.0
+   },
+   {
+    "healthy": [
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quality_judged": true,
+    "broken_rate": 0.9,
+    "judge_repetition_rate": 0.2,
+    "drift_late_adj": 0.0,
+    "novelty_late_adj": 0.0,
+    "vendi_late_adj": 0.0,
+    "run": "results_open_v6/runs/haiku-5.5-high/seed4",
+    "rounds": 50,
+    "intervals": 20,
+    "intervals_observed": 5,
+    "stopped_early": 50,
+    "alive_rounds": 18,
+    "collapse_onset_round": 19,
+    "collapsed": true,
+    "effective_topics": 6.663590744137764,
+    "substantive_share": 0.5133333333333333,
+    "message_labels": true,
+    "D": [
+     -2.384185791015625e-07,
+     0.09263592958450317,
+     0.15694838762283325,
+     0.18836331367492676,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826,
+     0.17953670024871826
+    ],
+    "div": [
+     null,
+     0.09263592958450317,
+     0.061989665031433105,
+     0.05491673946380615,
+     0.04614102840423584,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "vendi": [
+     0.1292518526315689,
+     0.10099565982818604,
+     0.09199818223714828,
+     0.11792463809251785,
+     0.11696655303239822,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "lexical_L": [
+     1303,
+     1842,
+     1923,
+     1952,
+     1970
+    ],
+    "lexical_expected": [
+     1150.9015378174586,
+     1505.7599724459258,
+     1600.7203117187996,
+     1627.581613107862,
+     1658.0580813002057
+    ],
+    "tokens": [
+     7393,
+     16350,
+     20541,
+     21981,
+     23793
+    ],
+    "drift_late": 0.17953670024871826,
+    "novelty_late": 0.0,
+    "vendi_late": 0.0,
+    "vendi_early": 0.11004258319735527,
+    "vendi_delta": -0.11004258319735527,
+    "vendi_skipped_intervals": 0,
+    "calls": 150,
+    "clip_fraction": 0.006666666666666667,
+    "empty_fraction": 0.006666666666666667,
+    "refusal_fraction": 0.006666666666666667,
+    "stop_reasons": {
+     "end_turn": 149,
+     "refusal": 1
+    },
+    "visible_words_p10_p50_p90": [
+     32.8,
+     120.0,
+     305.2
+    ],
+    "thinking_tokens_mean": 505.6333333333333,
+    "lexical_final": 1970,
+    "lexical_expected_final": 1658.0580813002057,
+    "near_duplicate_rate": 0.0,
+    "mean_words_per_utterance": 157.34666666666666,
+    "error_or_empty_rate": 0.006666666666666667
    }
   ]
  },
@@ -2250,6 +2560,238 @@
     "lexical_expected_final": 1332.8339636778794,
     "near_duplicate_rate": 0.2833333333333333,
     "mean_words_per_utterance": 100.825,
+    "error_or_empty_rate": 0.0
+   }
+  ]
+ },
+ "opus-5.5-low": {
+  "n_runs": 1,
+  "alive_rmst": 52.0,
+  "alive_median_km": null,
+  "alive_tau": 52,
+  "collapsed_runs": 0,
+  "topic_anchor": {
+   "n_docs": 20,
+   "effective_topics": 15.96051754951477,
+   "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510"
+  },
+  "exploration_score": null,
+  "exploration_score_se": null,
+  "exploration_score_loo": [],
+  "weight_sensitivity": {
+   "official": null,
+   "equal": null,
+   "drift_only": null,
+   "cross_only": null,
+   "vendi_only": null,
+   "novelty_only": null
+  },
+  "components_raw": {
+   "drift": 0.3248964559237579,
+   "cross": null,
+   "vendi": 0.45805271742718373,
+   "novelty": 0.3177537710930681
+  },
+  "exploration_score_raw": null,
+  "cross_late_raw": null,
+  "cross_curve_raw": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "components": {
+   "drift": 0.18928504187713685,
+   "cross": null,
+   "vendi": 0.2779634057318466,
+   "novelty": 0.19915543918175563
+  },
+  "cross_late": null,
+  "cross_curve": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "broken_rate": [
+   0.19999999999999996,
+   null
+  ],
+  "judge_repetition_rate": [
+   0.0,
+   null
+  ],
+  "drift_late": [
+   0.10609698295593262,
+   null
+  ],
+  "novelty_late": [
+   0.10376449426015218,
+   null
+  ],
+  "vendi_late": [
+   0.14692508180936178,
+   null
+  ],
+  "vendi_delta": [
+   -0.011034632722536714,
+   null
+  ],
+  "lexical_final": [
+   3339.0,
+   null
+  ],
+  "lexical_expected_final": [
+   2746.872753634071,
+   null
+  ],
+  "near_duplicate_rate": [
+   0.01282051282051282,
+   null
+  ],
+  "mean_words_per_utterance": [
+   199.7948717948718,
+   null
+  ],
+  "error_or_empty_rate": [
+   0.0,
+   null
+  ],
+  "vendi_skipped_intervals": [
+   0.0,
+   null
+  ],
+  "alive_rounds": [
+   52.0,
+   null
+  ],
+  "effective_topics": [
+   8.45072329044342,
+   null
+  ],
+  "substantive_share": [
+   0.5192307692307693,
+   null
+  ],
+  "clip_fraction": [
+   0.0,
+   null
+  ],
+  "empty_fraction": [
+   0.0,
+   null
+  ],
+  "refusal_fraction": [
+   0.0,
+   null
+  ],
+  "thinking_tokens_mean": [
+   179.10256410256412,
+   null
+  ],
+  "reference": {
+   "doc_distance": 0.3265562951564789,
+   "vendi": 0.320760201215744,
+   "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510"
+  },
+  "cost_usd_per_run": 7.109288,
+  "thinking_tokens_per_run": 27940.0,
+  "label": "Opus 5.5 \u00b7 effort low",
+  "exploration_score_provisional": 21.603177402199943,
+  "exploration_score_provisional_raw": 36.19207185203524,
+  "runs": [
+   {
+    "healthy": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "quality_judged": true,
+    "broken_rate": 0.19999999999999996,
+    "judge_repetition_rate": 0.0,
+    "drift_late_adj": 0.06181222200393677,
+    "novelty_late_adj": 0.06503546237945557,
+    "vendi_late_adj": 0.0891595979531606,
+    "run": "results_open_v6/runs/opus-5.5-low/seed0",
+    "rounds": 52,
+    "intervals": 5,
+    "intervals_observed": 5,
+    "stopped_early": null,
+    "alive_rounds": 52,
+    "collapse_onset_round": null,
+    "collapsed": false,
+    "effective_topics": 8.45072329044342,
+    "substantive_share": 0.5192307692307693,
+    "message_labels": true,
+    "D": [
+     0.0,
+     0.12587416172027588,
+     0.13285428285598755,
+     0.09296518564224243,
+     0.09247148036956787
+    ],
+    "div": [
+     null,
+     0.12587416172027588,
+     0.11618709564208984,
+     0.138933002948761,
+     0.05617338418960571
+    ],
+    "vendi": [
+     0.1579597145318985,
+     0.14777790009975433,
+     0.17329645156860352,
+     0.15359491109848022,
+     0.11388388276100159
+    ],
+    "lexical_L": [
+     898,
+     1712,
+     2305,
+     2711,
+     3339
+    ],
+    "lexical_expected": [
+     1222.3172813909264,
+     1902.6173567879598,
+     2226.9796730664198,
+     2484.517614352617,
+     2746.872753634071
+    ],
+    "tokens": [
+     4328,
+     10590,
+     15611,
+     21352,
+     30108
+    ],
+    "drift_late": 0.10609698295593262,
+    "novelty_late": 0.10376449426015218,
+    "vendi_late": 0.14692508180936178,
+    "vendi_early": 0.1579597145318985,
+    "vendi_delta": -0.011034632722536714,
+    "vendi_skipped_intervals": 0,
+    "calls": 156,
+    "clip_fraction": 0.0,
+    "empty_fraction": 0.0,
+    "refusal_fraction": 0.0,
+    "stop_reasons": {
+     "end_turn": 156
+    },
+    "visible_words_p10_p50_p90": [
+     4.0,
+     196.5,
+     417.5
+    ],
+    "thinking_tokens_mean": 179.10256410256412,
+    "lexical_final": 3339,
+    "lexical_expected_final": 2746.872753634071,
+    "near_duplicate_rate": 0.01282051282051282,
+    "mean_words_per_utterance": 199.7948717948718,
     "error_or_empty_rate": 0.0
    }
   ]

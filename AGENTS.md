@@ -52,7 +52,7 @@ python make_leaderboard.py --config config_open.yaml --results results_open_v6  
 - The judge runs live during the simulation: it labels every message of each 10-round interval and the run stops after 3 non-alive intervals in a row. Its tokens count toward cost and `budget_usd`, so `HB_JUDGE_API_KEY` is needed for `run_bench.py`.
 - Runs are resumable: rerun the same command. Extra seeds merge automatically. `make_leaderboard.py` caches metrics in `<results>/.metrics_cache/` (do not commit). `python tools/rebuild_memory_vectors.py` speeds up a resume (its `memvec_*.npz` files are scratch, do not commit).
 - Shipped constants: `models/reference_*.json` (Brown normalisation) and `models/topic_anchor_*.json` (effective-topics scale). Delete them only if you change the embedder.
-- Cost in the 4 Dec 2026 run: about $0.11 per seed for Haiku 5.5 (thinking off or low), $0.29 on effort high, $2.83 for Sonnet 5.5.
+- Cost in the 4 Dec 2026 run: about $0.11 per seed for Haiku 5.5 (thinking off or low), $0.25 on effort high, $2.83 for Sonnet 5.5, $7.11 for Opus 5.5 at effort low (stopped at round 52 by the $7 cap).
 
 Paper replication (appendix): `python run_bench.py && python judge_quality.py && python validate_embedder.py && python make_leaderboard.py` with the default `config.yaml`, writing to `results/`.
 

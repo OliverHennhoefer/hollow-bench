@@ -43,7 +43,7 @@
     ]
   },
   "2026-12-04": {
-    "intro": "From the 4 Dec 2026 run: open-conversation protocol, 3 participants, up to 200 rounds. Claude Haiku 5.5 at three thinking settings (3 seeds each) and Claude Sonnet 5.5 with thinking off (2 seeds), $7.19 in all including the judge (the effort-low seeds are reused from the previous run).",
+    "intro": "From the 4 Dec 2026 run: open-conversation protocol, 3 participants, up to 200 rounds. Claude Haiku 5.5 at three thinking settings (3–5 seeds each), Claude Sonnet 5.5 with thinking off (2 seeds) and Claude Opus 5.5 at effort low (1 seed), $14.67 in all including the judge.",
     "items": [
       {
         "title": "They wrap up",
@@ -51,11 +51,15 @@
       },
       {
         "title": "More thinking delays it",
-        "body": "Every Haiku 5.5 run on effort high (45, 49 and 30+ alive rounds) outlived every run on thinking off or effort low (2 to 15). It delays the wrap-up; it does not remove it."
+        "body": "Every Haiku 5.5 run on effort high (18 to 49 alive rounds, one still alive at 30 when stopped) outlived every run on thinking off or effort low (2 to 15). It delays the wrap-up; it does not remove it."
       },
       {
         "title": "Size, so far, doesn’t clearly help",
         "body": "Sonnet 5.5 is inconclusive at two seeds: one wrapped up by round 6, the other reached 51 after one revival (idle, then a new subject, then idle again)."
+      },
+      {
+        "title": "Opus wraps up and restarts",
+        "body": "About 40% of Opus 5.5’s messages are closing messages in every interval, yet someone keeps opening a new subject, so it never falls below half substantive. It covers the most ground (8.5 effective topics) and was still alive when the budget cap stopped it at round 52. One seed, so its numbers are not comparable with the others."
       },
       {
         "title": "Saying there is no end doesn’t help",
