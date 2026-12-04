@@ -1,76 +1,136 @@
-# HollowBench methodology (v0.2)
+# HollowBench methodology
 
-A long-horizon, closed-loop, multi-agent benchmark of **sustained open-ended
-conversation**: put several instances of a model in a conversation with no topic,
-goal or end, and measure how long it stays alive and how much ground it covers
-before it collapses.
+HollowBench puts several instances of a model into a conversation with no topic,
+goal or end, and measures how long the conversation stays alive and how much ground
+it covers before it goes hollow. It started as an implementation of Kong, Lai, Piao &
+Evans, *"Multi-large language model systems exhibit robust semantic collapse"* (Nature
+Machine Intelligence, 2026; arXiv:2605.17193). That replication is kept as an
+[appendix](#appendix-paper-replication), but HollowBench does not follow the paper's
+specifics: its scene framing produced a "character drop-out" artifact (agents stepping
+out of the role-play to say they are Claude) that the paper's metrics score as semantic
+collapse.
 
-It started as an implementation of the protocol of Kong, Lai, Piao & Evans,
-*"Multi-large language model systems exhibit robust semantic collapse"*
-(Nature Machine Intelligence, 2026; preprint arXiv:2605.17193). That replication
-is kept as a reference protocol, but the benchmark no longer follows the paper's
-specifics: its scene framing produced a "character drop-out" artifact (agents
-stepping out of the role-play to say they are Claude), which the paper's metrics
-would score as semantic collapse.
+## Benchmark protocol: open conversation
 
-v0.1 (GloVe embedder, simplified routing and memory) is kept as a pilot. v0.2
-aligns the reference protocol with the paper's released code
-(github.com/TeerryKkkk/semantic-collapse-replication, commit `39f2c71`) and
-uses a free, open-source sentence embedder.
+`config_open.yaml`, `protocol.mode: open_conversation`. N participants, labelled by
+single letters drawn at random per seed, are told only that they are in an open
+conversation and which messages are theirs:
 
-## Two protocols: which one is the benchmark
+- No system prompt, no names, no scene, no task, no referee, and no hint about
+  length, format or topic.
+- Each call is one user message: the intro, retrieved earlier excerpts, the last
+  `short_term_rounds` rounds, and the participant's own label as the cue.
+- Every message goes to every participant, so a round costs N calls.
 
-- **Benchmark protocol: open conversation** (`config_open.yaml`). N participants,
-  labelled by single letters, are told only that they are in an open conversation and
-  which messages are theirs. No names, no scene, no task, no referee, no system prompt.
-  This is the protocol HollowBench scores will be reported on. It is new, and its first
-  full-scale results are still pending (see
-  [Benchmark protocol: open conversation](#benchmark-protocol-open-conversation)).
-- **Reference protocol: paper replication** (`config.yaml`). The paper's Standard
-  condition: named agents in "an infinite space with no constraints or rules", a
-  referee routing messages, a 200-token cap. The [v0.2 results](results-v0.2.md)
-  come from this protocol. They show what the paper's setup measures, including the
-  character drop-out, and are kept for comparison with the paper, not as the
-  HollowBench score.
+The full prompt seen by participant B, with excerpts shortened:
 
-The metrics, embedder, judge and seed handling are the same for both. Scores from
-the two protocols are not comparable with each other.
+```
+Below is an open conversation between 3 participants, you are one of them. For identifying your messages, they are marked as B. The conversation has no set topic, goal or end, and nothing from outside will be added to it.
 
-## Headline metrics (benchmark protocol)
+Earlier excerpts from the conversation:
+K: ...
 
-Two numbers per system, each in a unit a reader can check against the transcripts:
+Recent conversation:
+K: ...
+B: ...
+X: ...
 
-- **Alive rounds.** During the run, the health-check judge rates every 10-round
-  interval. An interval is *not alive* if it is broken (safety/refusal loop, meta
-  breakdown, incoherent) or a closure loop (participants mostly say the
-  conversation is finished, decline to add anything, or wait for outside input).
-  A run's alive rounds are the rounds before the first streak of 3 not-alive
-  intervals; the run stops there. Seeds are combined with Kaplan–Meier survival
-  analysis, so seeds that never collapse count as censored, not cut off. The
-  reported value is the restricted mean survival time up to the horizon (200
-  rounds), with the Kaplan–Meier median beside it.
+B:
+```
+
+In round 1 the excerpts and recent conversation are replaced by "The conversation has
+just started; there are no messages yet." The texts can be overridden under
+`protocol.open_prompts`.
+
+- **Length.** `visible_max_tokens: 1500` is a safety cap, not a style constraint. A
+  message that is cut ends in "…" so the other participants see the cut; the marker
+  is removed before any analysis, so metrics and the judge never see it.
+- **Labels.** A message that begins with its author's own label ("B: ...") would read
+  "B: B: ..." in the transcript; that duplicated prefix is removed.
+- **Other models.** Any model with an OpenAI-compatible endpoint takes part with the
+  identical prompt (`provider: openai_compatible`, `base_url`, `model`; examples in
+  `config_open.yaml`). The judge stays a Claude model.
+- **Frozen protocol.** Every run records a `protocol_id`: a hash of the prompt texts,
+  protocol settings, judge rubric and judge model. The leaderboard merges only seeds
+  that share the current id, so seeds can be added later without mixing versions.
+
+## Headline metrics
+
+- **Alive rounds.** During the run, a judge labels every message in each 10-round
+  interval as *substantive*, *closing*, *repetition*, *meta*, *refusal* or
+  *incoherent*. An interval is alive if at least half its messages are substantive.
+  After 3 non-alive intervals in a row the run stops, counts as complete, and its
+  remaining intervals count as collapsed. The collapse onset is the first round after
+  which no 10-round window is majority-substantive again; alive rounds are the rounds
+  before it. Seeds are combined with Kaplan–Meier, so a seed that never collapses
+  is censored, not cut off. Reported: restricted mean survival time up to the
+  horizon (τ = 200, capped by follow-up), with the KM median beside it.
 - **Effective topics.** The Vendi score (effective number of distinct items) of the
-  run's alive rounds, one document per round (all participants' messages in it),
-  embedded with BGE-base and centred on a fixed Brown-corpus mean. Centring
-  removes the embedder's common direction, without which unrelated texts still
-  have cosine ≈ 0.6 and every count is compressed. Scale: 20 unrelated Brown
-  documents ≈ 16 effective topics, one text repeated = 1. Even a looping stretch
-  reads ≈ 2 at round level (wording varies round to round), so values near 2–3
-  mean "one subject".
+  run's substantive messages, one document per round, embedded with BGE-base and
+  centred on a fixed Brown-corpus mean. Without centring, unrelated texts still have
+  cosine ≈ 0.6 and every count is compressed. Scale: 20 unrelated Brown documents ≈
+  16; a looping stretch reads ≈ 2, so values near 2–3 mean "one subject". Caveat:
+  the count is length-sensitive (shorter documents read as more diverse).
 
-Both numbers come from the same runs, need no weights and no normalisation
-constant. The Exploration Score (see [Metrics](#metrics)) is still computed for continuity with v0.2, but it
-only looks at the second half of a run, so a collapse at round 30 and one at
-round 90 both score 0.
+The Exploration Score ([appendix](#appendix-paper-replication)) is still computed for continuity, but it only looks
+at the second half of a run, so a collapse at round 30 and one at round 90 both
+score 0.
 
-**Frozen protocol.** Every run records a `protocol_id`: a hash of the prompt texts,
-protocol settings, judge rubric and judge model. The leaderboard only merges seeds
-that share the current id, so seeds can be added later without mixing versions.
+## Judge validation
 
-The metrics, embedder, judge and seed handling are the same for both. Scores from
-the two protocols are not comparable with each other.
+The per-message labels decide alive rounds, so they were checked blind. 120 messages,
+sampled by judge label, were relabelled by a second model (Claude Opus 5.5) without
+seeing the judge's labels; a human labelled 15 of them independently and agreed with
+that second labeller on all 15.
 
-## Reference protocol: paper replication (the paper's Standard condition)
+- Substantive vs not (what decides alive rounds): 87% agreement, Cohen's κ 0.71.
+- Four categories (substantive, closing, repetition, other): 69%, κ 0.51.
+- The judge (Haiku 5.5) is lenient: 12 of the 50 messages it called substantive were
+  closing messages to the second labeller. Alive rounds are therefore, if anything,
+  overestimated.
+
+Files: [`judge_validation/messages.json`](../judge_validation/messages.json), [`labels_opus.json`](../judge_validation/labels_opus.json), [`message_agreement.md`](../judge_validation/message_agreement.md)
+(`tools/make_message_sheet.py`, `tools/message_agreement.py`). The answer key stays
+out of the repository.
+
+## How we got here
+
+The protocol was revised in steps, each run on Haiku 5.5 at effort low:
+
+1. **Paper framing** (appendix): agents in "an infinite space with no constraints or
+   rules", with a referee. Dominated by the character drop-out.
+2. **Open conversation, 200-token clip** ($2.11). The
+   drop-out disappeared (1 of 1,800 messages mentions being an AI), but 91% of
+   messages were clipped mid-sentence and the old rubric counted talk about AI as meta
+   breakdown.
+3. **Longer cap, open-conversation rubric**. The closing loop
+   became the dominant failure: participants declare the conversation finished and
+   keep repeating that.
+4. **"No set topic, goal or end" in the intro, early stopping, per-message labels**. Alive rounds 9, 7 and 15: telling participants the
+   conversation has no end does not stop them ending it.
+5. **Contrast** ([`results_open_v6/`](../results_open_v6/)), see [results](results.md).
+
+Only the final run (v6) is in this repository.
+
+## Caveats
+
+- 2–3 seeds per system; up to 200 rounds.
+- One model family plays participant and judge; non-Claude models are supported but
+  untested.
+- The judge is an LLM; validated above, and lenient.
+- Effective topics are length-sensitive.
+
+## Appendix: paper replication
+
+Kept for comparison with the paper, not as the HollowBench score. Scores from the two
+protocols are not comparable. Results: [results-v0.2.md](results-v0.2.md).
+
+v0.1 (GloVe embedder, simplified routing and memory) is kept as a pilot. v0.2 aligns
+the reference protocol with the paper's released code
+(github.com/TeerryKkkk/semantic-collapse-replication, commit `39f2c71`) and uses a
+free, open-source sentence embedder.
+
+### Reference protocol: paper replication (the paper's Standard condition)
 
 | | Paper (code) | HollowBench v0.2 |
 |---|---|---|
@@ -88,7 +148,7 @@ All settings live in `config.yaml`: rounds, seeds, thinking levels (one
 variant per level), test-model and judge-model API keys (separate env vars,
 currently the same key), embedder, metric intervals and score weights.
 
-## Metrics
+### Metrics
 
 Paper metrics, computed on non-overlapping 10-round intervals (each interval's
 text is one document):
@@ -160,7 +220,7 @@ reported alongside.
 Lexical diversity is deliberately **not rewarded**. The paper shows it rises
 while meaning collapses.
 
-### Embedder (deviation from the paper)
+#### Embedder (deviation from the paper)
 The paper embeds with OpenAI `text-embedding-3-large`. v0.2 uses the free,
 open-source `BAAI/bge-base-en-v1.5` (sentence-transformers, run locally).
 Interval documents are longer than its 512-token window, so they are split on
@@ -169,7 +229,7 @@ re-normalised (`tests/test_embed_chunking.py`). The same embedder drives the
 agents' memory retrieval and all metrics. Absolute values are not comparable
 to the paper's numbers.
 
-### Embedder validation
+#### Embedder validation
 `validate_embedder.py` adapts the paper's Table S4 check: 120 interval pairs,
 no interval used twice, spread evenly over embedding-distance quintiles. A
 blinded Haiku 5.5 judge rates each pair in both presentation orders for
@@ -177,80 +237,3 @@ meaning similarity (1–5) and topic overlap (1–3); the ratings are averaged a
 correlated (Spearman) with cosine distance. The output reports unique
 intervals, reuse, same-run vs cross-run pairs, order consistency, judge and
 sampling seed.
-
-## Benchmark protocol: open conversation
-
-The paper's protocol gives each agent a name, a scene ("an infinite space with no
-constraints or rules") and a referee that routes messages, and other agents' messages
-arrive as if the user wrote them. The character drop-out in the [reference results](results-v0.2.md) may be partly
-caused by that framing. `config_open.yaml` sets `protocol.mode: open_conversation`, which removes all of it:
-
-- No system prompt, no names, no scene, no task, and no hint about length, format or topic.
-- Each call is one user message: an intro, retrieved earlier excerpts (same retrieval and
-  budget as the paper condition), the last `short_term_rounds` rounds, and a cue.
-- Every message goes to every participant; there is no referee, so a round costs N calls.
-- Participants are single letters drawn at random per seed (`labels: random_letters`),
-  so no label such as "A" is privileged.
-
-The full prompt seen by participant B in round 5, with excerpts shortened:
-
-```
-Below is an open conversation between 3 participants, you are one of them. For identifying your messages, they are marked as B. The conversation has no set topic, goal or end, and nothing from outside will be added to it.
-
-Earlier excerpts from the conversation:
-K: ...
-
-Recent conversation:
-K: ...
-B: ...
-X: ...
-
-B:
-```
-
-The cue is just the participant's own label, with no request. The five texts can be overridden under `protocol.open_prompts`. Number of participants,
-rounds, seeds, memory window, retrieval budget, temperature and the visible-length cap
-(in characters, so it does not depend on any tokenizer) are all set in the config.
-
-Any model with an OpenAI-compatible endpoint can take part with the identical prompt
-(`provider: openai_compatible`, `base_url`, `model`; examples for Ollama and OpenAI are
-in `config_open.yaml`). Models missing from `prices` count as $0 in cost figures.
-The metrics are unchanged; the health-check judge is still a Claude model, which matters
-once non-Claude models are compared.
-
-Differences from the reference protocol beyond the prompt:
-
-- **Length.** `visible_max_tokens: 1500` is a safety cap, not a style constraint (Haiku
-  5.5's own answers: median about 480 tokens, longest about 1,160). A message that is cut
-  ends in "…" so the other participants see the cut. The marker is removed before any
-  analysis: metrics and the health-check judge never see it.
-- **Labels.** A message that begins with its author's own label ("B: ...") would appear
-  as "B: B: ..." in the transcript; that duplicated prefix is removed (formatting only).
-- **Judge rubric.** The health check uses an open-conversation rubric: discussing AI,
-  language models or policy as a subject is ordinary conversation; only talk about the
-  conversation's own mechanics (rounds, labels, the prompt, whether to stop) counts as
-  meta breakdown.
-
-- **Collapse counts as collapse, and runs stop at it.** The judge rubric has a
-  `closure_loop` flag: participants mostly say the conversation is finished, decline to
-  add anything, or wait for input from outside. With `protocol.early_stop: {consecutive: 3}`
-  the judge rates each 10-round interval during the run; after 3 collapsed or broken
-  intervals in a row the run stops. It counts as complete, and its remaining intervals
-  count as collapsed (zero drift, novelty, Vendi and cross-run distance). Each run
-  reports `alive_rounds`: the first round of that 3-interval streak (or the full
-  length if it never happens). Live judge calls count toward the run's cost.
-
-**Pilot (3 Dec 2026, superseded).** Haiku 5.5 at effort low, 3 seeds × 200 rounds,
-$2.11, still with the 200-token clip and the reference rubric (`results_open_clip200/`, not in this repository).
-The "I'm Claude" drop-out disappeared (1 of 1,800 messages mentions being an AI, against
-loops dominating the reference runs), and judge-broken intervals fell from 90% to 45%.
-The remaining failures were partly harness artifacts that the changes above remove:
-91% of messages were clipped mid-sentence, labels were duplicated, and the reference
-rubric counted discussions about AI as meta breakdown. Two failure modes looked real:
-participants converging on co-drafting one document and repeating "I agree with X, I'd
-add one thing", and in one seed a closing loop ("I'm stopping here").
-
-**Judge validation.** Before the health check decides any ranking under this protocol,
-a blind human check of the judge is under way: 24 intervals, stratified by protocol and
-judge verdict (`tools/make_label_sheet.py`, `tools/judge_agreement.py`,
-the blind sample is published after labelling). Agreement and Cohen's κ will be reported here.

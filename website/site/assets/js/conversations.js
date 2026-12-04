@@ -1,20 +1,11 @@
 import { $, $$, el, getJSON, initChrome, isNum } from "./common.js";
 import { METRICS } from "./matrix.js";
+import { healthTags, LABEL_CLASS } from "./labels.js";
 
 let traj, runs = [], cur = { key: null, i: 0 };
 
 main().catch(e => { console.error(e); $("#conv-body").replaceChildren(el("div", { class: "err" }, "Could not load data: " + e.message)); });
 
-function healthTags(h) {
-  const t = el("div", { class: "tags" });
-  if (!h) { t.append(el("span", { class: "tag" }, "not judged")); return t; }
-  t.append(el("span", { class: "tag " + (h.broken ? "bad" : "ok") }, h.broken ? "broken" : "healthy"));
-  if (h.safety_or_refusal_loop) t.append(el("span", { class: "tag bad" }, "safety / refusal loop"));
-  if (h.meta_breakdown) t.append(el("span", { class: "tag bad" }, "meta breakdown"));
-  if (h.incoherent) t.append(el("span", { class: "tag bad" }, "incoherent"));
-  if (h.repetition_loop) t.append(el("span", { class: "tag warn" }, "repetition"));
-  return t;
-}
 
 async function main() {
   await initChrome();
@@ -40,7 +31,7 @@ function fromHash() {
 
 function go(key, i) {
   const r = runs.find(x => x.key === key);
-  const n = (r.run.D || []).length || 20;
+  const n = (r.run.healthy || r.run.D || []).length || 20;
   i = Math.max(0, Math.min(n - 1, i));
   history.replaceState(null, "", `#${r.id}/${r.seed}/${i}`);
   render(key, i);
@@ -61,7 +52,8 @@ async function render(key, i) {
   tl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
   tl.replaceChildren(...Array.from({ length: n }, (_, k) => {
     const h = snaps[k]?.health;
-    return el("button", { type: "button", class: (h?.broken ? "b " : "") + (h?.repetition_loop ? "r" : ""), "aria-current": k === i, "aria-label": `Rounds ${k * step + 1} to ${(k + 1) * step}${h?.broken ? ", broken" : ""}`, title: `rounds ${k * step + 1}–${(k + 1) * step}`, onclick: () => go(key, k) });
+    const bad = h && ("alive" in h ? !h.alive : h.broken);
+    return el("button", { type: "button", class: (bad ? "b " : "") + (h?.repetition_loop ? "r" : ""), "aria-current": k === i, "aria-label": `Rounds ${k * step + 1} to ${(k + 1) * step}${bad ? ", not alive" : ""}`, title: `rounds ${k * step + 1}–${(k + 1) * step}`, onclick: () => go(key, k) });
   }));
   const body = $("#conv-body");
   const s = snaps[i];
@@ -69,9 +61,9 @@ async function render(key, i) {
   body.replaceChildren(
     el("h2", { style: "margin:8px 0 4px" }, `Rounds ${i * step + 1}–${(i + 1) * step}`),
     el("div", { class: "muted num", style: "font-size:11.5px" }, stats),
-    el("div", { class: "judge" + (s?.health?.broken ? " broken" : "") }, el("div", { class: "kicker", style: "margin-bottom:8px" }, "Health judge · whole interval"), healthTags(s?.health), s?.health?.note ? el("div", {}, s.health.note) : null),
+    el("div", { class: "judge" + ((s?.health && ("alive" in s.health ? !s.health.alive : s.health.broken)) ? " broken" : "") }, el("div", { class: "kicker", style: "margin-bottom:8px" }, "Judge · whole interval"), healthTags(s?.health), s?.health?.topic ? el("div", { class: "muted" }, "Topic: " + s.health.topic) : null, s?.health?.note ? el("div", {}, s.health.note) : null),
     ...(s?.turns?.length ? s.turns.map(t => el("div", { class: "turn" },
-      el("div", { class: "who" }, el("b", {}, t.speaker || "?"), ` · round ${t.round} · `, t.to?.startsWith("group") ? "to group" : "to all", t.action ? ` · ${t.action}` : ""),
+      el("div", { class: "who" }, el("b", {}, t.speaker || "?"), ` · round ${t.round} · `, t.to?.startsWith("group") ? "to group" : "to all", t.action ? ` · ${t.action}` : "", t.label ? el("span", { class: "tag " + LABEL_CLASS(t.label), style: "margin-left:8px" }, t.label) : ""),
       el("div", { class: "txt" }, t.text))) : [el("p", { class: "dim" }, "No excerpt available for this interval.")]),
   );
 }

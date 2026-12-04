@@ -1,14 +1,14 @@
 {
- "version": "v0.2",
+ "version": "2026-12-04",
  "status": "final",
  "status_note": "",
- "generated_at": "2026-12-03 19:21 UTC",
- "source": "v0.2 run (3 Dec 2026)",
+ "generated_at": "2026-12-04 14:13 UTC",
+ "source": "Open conversation, 4 Dec 2026",
  "rounds": 200,
  "n_agents": 3,
  "interval_rounds": 10,
- "n_systems": 5,
- "n_runs": 13,
+ "n_systems": 4,
+ "n_runs": 11,
  "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510",
  "reference": {
   "doc_distance": 0.32656,
@@ -22,13 +22,13 @@
   "novelty": 0.1
  },
  "agent_prompt": null,
- "validation": {
-  "n_pairs": 118,
-  "spearman_distance_vs_meaning_similarity": -0.76852,
-  "p_meaning": 0.0,
-  "spearman_distance_vs_topic_overlap": -0.73265,
-  "p_topic": 0.0,
-  "by_pair_type": null
+ "protocol": "open_conversation",
+ "protocol_id": "open_conversation-101a075cdf",
+ "topic_anchor": {
+  "n_docs": 20,
+  "effective_topics": 15.96052,
+  "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510"
  },
- "total_cost_usd": 58.51799
+ "validation": null,
+ "total_cost_usd": 7.18941
 }

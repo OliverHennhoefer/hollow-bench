@@ -3,7 +3,7 @@
 
 experiment:
   name: HollowBench v0.2 (open conversation)
-  output_dir: results_open_v5   # v4 = v5 without the label-only cue (not run); v3 ('no set topic, goal or end' intro, stopped at ~65): results_open_v3; v1 (200-token clip): results_open_clip200; v2 (no 'no end' sentence): results_open_v2
+  output_dir: results_open_v6   # earlier protocol iterations: see docs/methodology.md
   rounds: 200            # paper: 200 (intervention protocol) or 1000 (main runs)
   n_agents: 3
   seeds: [0, 1, 2]       # independent runs per system

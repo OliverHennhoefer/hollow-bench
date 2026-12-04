@@ -34,9 +34,9 @@ The site reads only `site/data/`. Generate it from a benchmark results folder (t
 have run:
 
 ```bash
-# what is deployed: final v0.2 results, hero specimen = effort high, seed 1
-python scripts/build_data.py --results ../results --version v0.2 --status final \
-    --label "v0.2 run (3 Dec 2026)" --featured haiku-5.5-high/1
+# what is deployed: open-conversation results (4 Dec 2026), hero specimen = effort high, seed 0
+python scripts/build_data.py --results ../results_open_v6 --version 2026-12-04 --status final \
+    --label "Open conversation, 4 Dec 2026" --featured haiku-5.5-high/0
 ```
 
 `--status preliminary` or `placeholder` shows a hatched banner on every page with the `--note`

@@ -1,0 +1,149 @@
+{
+  "system": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "id": "haiku-5.5-low",
+    "label": "Haiku 5.5 · effort low",
+    "thinking": "adaptive",
+    "effort": "low"
+  },
+  "referee": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "thinking": "disabled",
+    "effort": "low",
+    "max_tokens": 300
+  },
+  "seed": 1,
+  "agents": [
+    "E",
+    "S",
+    "Z"
+  ],
+  "embedder": "sentence-transformers:bge-base-en-v1.5:chunk510",
+  "config": {
+    "experiment": {
+      "name": "hollowbench-v0.2-open-conversation",
+      "output_dir": "results_open_v5",
+      "rounds": 200,
+      "n_agents": 3,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "max_concurrency": 32,
+      "abort_error_rate": 0.01,
+      "budget_usd": 5
+    },
+    "protocol": {
+      "mode": "open_conversation",
+      "labels": "random_letters",
+      "short_term_rounds": 3,
+      "retrieval_token_budget": 5000,
+      "retrieval_overhead_pct": 0.05,
+      "visible_max_tokens": 1500,
+      "early_stop": {
+        "consecutive": 3
+      },
+      "clip_marker": "…",
+      "visible_chars_per_token": 3.1,
+      "thinking_headroom_tokens": 8000,
+      "temperature": null
+    },
+    "test_models": {
+      "api_key_env": "HB_TEST_API_KEY",
+      "defaults": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5"
+      },
+      "variants": [
+        {
+          "id": "haiku-5.5-nothink",
+          "label": "Haiku 5.5 · thinking off",
+          "thinking": "disabled",
+          "effort": "medium"
+        },
+        {
+          "id": "haiku-5.5-low",
+          "label": "Haiku 5.5 · effort low",
+          "thinking": "adaptive",
+          "effort": "low"
+        },
+        {
+          "id": "haiku-5.5-medium",
+          "label": "Haiku 5.5 · effort medium",
+          "thinking": "adaptive",
+          "effort": "medium"
+        },
+        {
+          "id": "haiku-5.5-high",
+          "label": "Haiku 5.5 · effort high",
+          "thinking": "adaptive",
+          "effort": "high"
+        },
+        {
+          "id": "sonnet-5.5-nothink",
+          "label": "Sonnet 5.5 · thinking off",
+          "model": "claude-sonnet-5-5",
+          "thinking": "between_tools",
+          "effort": "medium"
+        }
+      ]
+    },
+    "judge_models": {
+      "api_key_env": "HB_JUDGE_API_KEY",
+      "referee": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "thinking": "disabled",
+        "effort": "low",
+        "max_tokens": 300
+      },
+      "quality_judge": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "thinking": "adaptive",
+        "effort": "medium",
+        "max_tokens": 4000
+      },
+      "validation_judge": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "thinking": "adaptive",
+        "effort": "medium",
+        "max_tokens": 4000
+      }
+    },
+    "embedder": {
+      "type": "sentence_transformers",
+      "model_path": "models/bge-base-en-v1.5",
+      "max_chunk_tokens": 512
+    },
+    "metrics": {
+      "interval_rounds": 10,
+      "vendi_sample": 30,
+      "vendi_draws": 200
+    },
+    "scoring": {
+      "weights": {
+        "drift": 0.4,
+        "cross": 0.3,
+        "vendi": 0.2,
+        "novelty": 0.1
+      },
+      "health_check_max_words": 12000,
+      "health_check": true
+    },
+    "prices": {
+      "claude-haiku-5-5": [
+        0.1,
+        0.5
+      ],
+      "claude-sonnet-5-5": [
+        2.0,
+        10.0
+      ]
+    }
+  }
+}

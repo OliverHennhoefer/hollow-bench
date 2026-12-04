@@ -41,5 +41,8 @@ nohup.out
 memvec_*.npz
 results*/.metrics_cache/
 
-# Blind human labels for the judge check (published after labelling; never the answer key)
-judge_validation/
+# Judge validation: publish the blind sample and agreement, never the answer key
+judge_validation/*
+!judge_validation/messages.json
+!judge_validation/labels_opus.json
+!judge_validation/message_agreement.md

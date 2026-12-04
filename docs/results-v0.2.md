@@ -1,9 +1,9 @@
-# HollowBench v0.2 reference results
+# Appendix: paper replication results (v0.2)
 
-These results use the **reference protocol** (paper replication, `config.yaml`). They
-show what the paper's setup measures and are kept for comparison with the paper. The
-benchmark protocol is the open conversation ([methodology](methodology.md#benchmark-protocol-open-conversation));
-its results are pending.
+These results use the reference protocol (paper replication, `config.yaml`, see the
+[methodology appendix](methodology.md#appendix-paper-replication)). They show what the
+paper's setup measures and are kept for comparison with the paper. They are not
+HollowBench scores; those are in [results.md](results.md).
 
 ## Reference run (3 Dec 2026)
 
