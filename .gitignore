@@ -9,6 +9,7 @@ secrets*
 # Local models and embedding caches (BGE weights are ~440 MB)
 models/*
 !models/reference_*.json
+!models/topic_anchor_*.json
 *.safetensors
 *.bin
 *.pt
@@ -19,11 +20,11 @@ models/*
 .cache/
 
 # Full run artifacts (large). A compact copy lives in results/ (see README)
-results/runs/*/seed*/state.json
-results/runs/*/seed*/calls.jsonl*
-results/runs/*/seed*/events.jsonl
-results/runs/*/seed*/transcript.md
-results/runs/*/seed*/*.ckpt
+results*/runs/*/seed*/state.json
+results*/runs/*/seed*/calls.jsonl*
+results*/runs/*/seed*/events.jsonl
+results*/runs/*/seed*/transcript.md
+results*/runs/*/seed*/*.ckpt
 results*/tmp/
 
 # Python / OS
@@ -38,3 +39,10 @@ nohup.out
 
 # Resume scratch files
 memvec_*.npz
+results*/.metrics_cache/
+
+# Judge validation: publish the blind sample and agreement, never the answer key
+judge_validation/*
+!judge_validation/messages.json
+!judge_validation/labels_opus.json
+!judge_validation/message_agreement.md

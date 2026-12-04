@@ -3,7 +3,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["website/**", "results/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["website/**", "results/**", "results_open_v6/**", "README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,10 +32,10 @@ jobs:
       # Re-render the HTML so the name in site.json is always applied.
       - run: python scripts/build_pages.py
       # Data in website/site/data/ is committed. Set the repository variable
-      # RESULTS_DIR (e.g. ../results) to rebuild it from results/ on every deploy.
+      # RESULTS_DIR (e.g. ../results_open_v6) to rebuild it from results/ on every deploy.
       - name: Rebuild data from results (optional)
         if: ${{ vars.RESULTS_DIR != '' }}
-        run: python scripts/build_data.py --results "${{ vars.RESULTS_DIR }}" --version "${{ vars.DATA_VERSION || 'v0.2' }}" --status final --featured "${{ vars.FEATURED_RUN || 'haiku-5.5-high/1' }}"
+        run: python scripts/build_data.py --results "${{ vars.RESULTS_DIR }}" --version "${{ vars.DATA_VERSION || '2026-12-04' }}" --status final --featured "${{ vars.FEATURED_RUN || 'haiku-5.5-high/0' }}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

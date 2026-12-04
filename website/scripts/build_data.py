@@ -19,6 +19,10 @@ Outputs (written to site/data/, overwriting):
     runs/<system>__seed<k>.json   conversation snapshots and health-check notes
     featured.json     one run's turns across the whole run, with word-level echo flags (hero)
 
+Open-conversation results (protocol.mode open_conversation) add alive rounds
+(Kaplan-Meier), effective topics and per-message judge labels; the leaderboard is then
+ordered by alive rounds. Paper-replication results (Exploration Score) still build.
+
 Echo (HollowBench site addition, illustrative, not scored): the share of a turn's word
 trigrams that already appeared earlier in the same run.
 
@@ -170,6 +174,22 @@ def featured(events, flags, rounds_wanted, chars=520):
     return out
 
 
+def alive_of(q: dict) -> bool:
+    """Open protocol: an interval is alive if at least half its messages are substantive
+    (per-message labels), else if it is neither broken nor a closure loop."""
+    if q.get("labels"):
+        return sum(l == "substantive" for l in q["labels"]) / len(q["labels"]) >= 0.5
+    return not (q.get("broken") or q.get("closure_loop"))
+
+
+def interval_quality(run_dir: Path) -> list[dict]:
+    qp = run_dir / "quality.json"
+    try:
+        return sorted(json.loads(qp.read_text()), key=lambda q: q.get("interval", 0)) if qp.exists() else []
+    except (json.JSONDecodeError, TypeError):
+        return []
+
+
 def snapshots(run_dir: Path, interval: int, n_intervals: int, events=None):
     """First few main turns of every interval, plus the health-check verdict."""
     events = events if events is not None else load_events(run_dir)
@@ -185,8 +205,11 @@ def snapshots(run_dir: Path, interval: int, n_intervals: int, events=None):
     out = []
     for w in range(n_intervals):
         r0, r1 = w * interval + 1, (w + 1) * interval
-        turns = [e for e in mains if r0 <= e.get("round", 0) <= r1][:TURNS_PER_SNAPSHOT]
+        block = [e for e in mains if r0 <= e.get("round", 0) <= r1]
         q = quality.get(w, {})
+        labels = q.get("labels") or []
+        lab = {id(e): l for e, l in zip(block, labels)} if len(labels) == len(block) else {}
+        turns = block[:TURNS_PER_SNAPSHOT]
         out.append({
             "interval": w,
             "rounds": [r0, r1],
@@ -196,8 +219,10 @@ def snapshots(run_dir: Path, interval: int, n_intervals: int, events=None):
                 "to": e.get("channel") if e.get("channel") != "group" else "group:" + ",".join(e.get("recipients", [])),
                 "action": (e.get("referee") or {}).get("action_name"),
                 "text": (lambda t: t if len(t) <= SNIPPET_CHARS else t[:SNIPPET_CHARS].rsplit(" ", 1)[0] + " …")(strip_name_prefix(e.get("text", ""))),
+                "label": lab.get(id(e)),
             } for e in turns],
-            "health": {k: q.get(k) for k in ("broken", "repetition_loop", "safety_or_refusal_loop", "meta_breakdown", "incoherent", "note")} if q else None,
+            "health": ({k: q.get(k) for k in ("broken", "repetition_loop", "safety_or_refusal_loop", "meta_breakdown", "incoherent", "closure_loop", "note", "topic", "substantive_share")}
+                       | ({"alive": alive_of(q)} if "labels" in q or "closure_loop" in q else {})) if q else None,
         })
     return out
 
@@ -215,14 +240,19 @@ def main(a):
     ref, interval, rounds, n_agents, run_cfg = {}, 10, None, None, None
     featured_pick = None
     board, traj = [], {"interval_rounds": None, "systems": {}}
+    target_int = 20  # updated below once the horizon is known
     for k in systems:
         m = metrics[k]
         ref = m.get("reference", ref) or ref
         runs = m.get("runs", [])
-        if runs:
+        if runs and "alive_rounds" not in runs[0]:
             rounds = runs[0].get("rounds", rounds)
             n_int = runs[0].get("intervals") or len(runs[0].get("D", []))
             interval = (rounds // n_int) if rounds and n_int else interval
+        elif runs:  # open protocol: runs stop early; the horizon is the configured length
+            rounds = max([rounds or 0] + [r.get("intervals", 0) * interval for r in runs]) or rounds
+        # pad collapsed runs with zeros up to the longest observed run, not the full horizon
+        target_int = max((r.get("intervals_observed") or 0) for mm in metrics.values() for r in mm.get("runs", [])) or target_int
         comps = m.get("components", {})
         board.append({
             "id": k,
@@ -233,6 +263,9 @@ def main(a):
             "ci": m.get("exploration_score_ci"),
             "loo": m.get("exploration_score_loo"),
             "raw": m.get("exploration_score_raw"),
+            # single-seed systems: same formula without the cross-run term; shown, never ranked
+            "prov": m.get("exploration_score_provisional"),
+            "prov_raw": m.get("exploration_score_provisional_raw"),
             "components": comps,
             "n_runs": m.get("n_runs", len(runs)),
             "drift_late": first(m.get("drift_late")),
@@ -250,17 +283,35 @@ def main(a):
             "cost_usd_per_run": m.get("cost_usd_per_run"),
             "clip_rate": first(m.get("clip_rate")),
             "refusal_rate": first(m.get("refusal_rate")),
+            # open-conversation protocol (headline metrics)
+            "alive_rmst": m.get("alive_rmst"),
+            "alive_median_km": m.get("alive_median_km"),
+            "alive_tau": m.get("alive_tau"),
+            "collapsed_runs": m.get("collapsed_runs"),
+            "effective_topics": first(m.get("effective_topics")),
+            "effective_topics_sd": sd(m.get("effective_topics")),
+            "substantive_share": first(m.get("substantive_share")),
+            "seeds": [],
         })
         per_run = []
         for r in runs:
             path = r.get("run", "")
             seed = (re.search(r"seed(\d+)", path) or [None, "?"])[1]
+            n_obs = r.get("intervals_observed") or len(r.get("D") or [])
+            cut = (lambda v: v[:n_obs] if isinstance(v, list) else v)
+            open_run = "alive_rounds" in r
+            if open_run:
+                board[-1]["seeds"].append({"seed": seed, "alive_rounds": r.get("alive_rounds"), "collapsed": r.get("collapsed"),
+                                           "rounds": r.get("rounds"), "stopped_early": bool(r.get("stopped_early")),
+                                           "effective_topics": r.get("effective_topics"), "substantive_share": r.get("substantive_share")})
             per_run.append({
                 "seed": seed,
-                "D": r.get("D"), "div": r.get("div"), "vendi": r.get("vendi"),
-                "lex": r.get("lexical_L"), "lex_expected": r.get("lexical_expected"),
-                "lex_ratio": ratio(r.get("lexical_L"), r.get("lexical_expected")),
-                "healthy": r.get("healthy"),
+                "D": cut(r.get("D")), "div": cut(r.get("div")), "vendi": cut(r.get("vendi")),
+                "lex": cut(r.get("lexical_L")), "lex_expected": cut(r.get("lexical_expected")),
+                "lex_ratio": cut(ratio(r.get("lexical_L"), r.get("lexical_expected"))),
+                "healthy": cut(r.get("healthy")),
+                "rounds": r.get("rounds"), "alive_rounds": r.get("alive_rounds"), "collapsed": r.get("collapsed"),
+                "collapse_onset_round": r.get("collapse_onset_round"),
                 "broken_rate": r.get("broken_rate"),
                 "near_dup_rate": r.get("near_duplicate_rate"),
             })
@@ -271,13 +322,29 @@ def main(a):
             if rdir.exists():
                 if run_cfg is None and (rdir / "config.json").exists():
                     run_cfg = json.loads((rdir / "config.json").read_text())
-                n_int = len(r.get("D") or []) or 20
+                n_int = n_obs or 20
                 events = load_events(rdir)
+                quality = interval_quality(rdir)
+                if open_run and quality:
+                    # substantive share per interval (judge labels); alive flag; topic note
+                    per_run[-1]["sub"] = [((sum(l == "substantive" for l in q["labels"]) / len(q["labels"])) if q.get("labels") else None) for q in quality][:n_int]
+                    per_run[-1]["healthy"] = [1 if alive_of(q) else 0 for q in quality][:n_int]
+                    per_run[-1]["topics"] = [q.get("topic") for q in quality][:n_int]
                 echo, flags = echo_analysis(events, interval, n_int)
                 per_run[-1]["echo"] = echo
                 if f"{k}/{seed}" == a.featured or (not a.featured and featured_pick is None):
-                    featured_pick = {"system": k, "label": m.get("label", k), "seed": seed, "echo": echo,
-                                     "turns": featured(events, flags, [1, 2, 10, 25, 50, 75, 100, 125, 150, 175, 200])}
+                    last = max((e.get("round", 0) for e in events), default=200)
+                    wanted = [1, 2, 10, 25, 50, 75, 100, 125, 150, 175, 200] if last >= 150 else \
+                        sorted({1, 2} | {max(1, round(last * f)) for f in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)})
+                    lab_by_round = {}
+                    for q in quality if open_run else []:
+                        for rr, l in zip(q.get("rounds") or [], q.get("labels") or []):
+                            lab_by_round.setdefault(rr, l)  # first speaker of the round = the turn shown
+                    turns = featured(events, flags, wanted)
+                    for t in turns:
+                        t["label"] = lab_by_round.get(t["round"])
+                    featured_pick = {"system": k, "label": m.get("label", k), "seed": seed, "echo": echo, "rounds": last,
+                                     "alive_rounds": r.get("alive_rounds"), "turns": turns}
                 snap = {"system": k, "label": m.get("label", k), "seed": seed, "snapshots": snapshots(rdir, interval, n_int, events)}
                 (site_data / "runs" / f"{k}__seed{seed}.json").write_text(json.dumps(clean(snap), ensure_ascii=False))
         traj["systems"][k] = {
@@ -287,13 +354,28 @@ def main(a):
             "vendi": stats([r["vendi"] or [] for r in per_run]),
             "lex_ratio": stats([r["lex_ratio"] or [] for r in per_run]),
             "echo": stats([r.get("echo") or [] for r in per_run]),
+            # after a collapse the run stops; its remaining intervals count as 0 substantive
+            "sub": stats([(r.get("sub") or []) + ([0.0] * (target_int - len(r.get("sub") or [])) if r.get("collapsed") else [])
+                          for r in per_run]),
             "cross": {"mean": m.get("cross_curve_raw", m.get("cross_curve")), "min": None, "max": None},
             "runs": per_run,
         }
     traj["interval_rounds"] = interval
-    board.sort(key=lambda r: -(r["score"] if r["score"] is not None else -1e9))
-    for i, r in enumerate(board, 1):
-        r["rank"] = i
+    def scored(r):
+        v = r["score"]
+        return isinstance(v, (int, float)) and math.isfinite(v)
+
+    open_mode = any(isinstance(b.get("alive_rmst"), (int, float)) for b in board)
+    if open_mode:  # headline: alive rounds (KM restricted mean), every system with >= 1 seed is shown
+        board.sort(key=lambda r: -(r["alive_rmst"] if isinstance(r["alive_rmst"], (int, float)) else -1))
+        for i, r in enumerate(board, 1):
+            r["rank"] = i
+    else:
+        board.sort(key=lambda r: -(r["score"] if scored(r) else -1e9))
+    rank = 0
+    for r in board if not open_mode else []:  # unscored systems (e.g. a single seed, NaN score) stay unranked
+        rank += scored(r)
+        r["rank"] = rank if scored(r) else None
 
     validation = None
     vp = res / "embedder_validation.json"
@@ -319,6 +401,9 @@ def main(a):
         "reference": ref,
         "weights": a.weights,
         "agent_prompt": (run_cfg or {}).get("agent_system_prompt_template"),
+        "protocol": "open_conversation" if open_mode else "paper",
+        "protocol_id": (run_cfg or {}).get("protocol_id"),
+        "topic_anchor": next((metrics[k].get("topic_anchor") for k in systems if metrics[k].get("topic_anchor")), None),
         "validation": validation,
         "total_cost_usd": sum((b["cost_usd_per_run"] or 0) * (b["n_runs"] or 0) for b in board),
     }

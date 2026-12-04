@@ -1,10 +1,16 @@
-# HollowBench v0.2 results
+# Appendix: paper replication results (v0.2)
 
-## Main run (3 Dec 2026)
+These results use the reference protocol (paper replication, `config.yaml`, see the
+[methodology appendix](methodology.md#appendix-paper-replication)). They show what the
+paper's setup measures and are kept for comparison with the paper. They are not
+HollowBench scores; those are in [results.md](results.md).
+
+## Reference run (3 Dec 2026)
 
 Claude Haiku 5.5 at four thinking settings, 3 agents × 200 rounds × 3 seeds
 each. 35,900 test-model calls, 0 API errors, $23.03 for the simulations
-(test model and referee) plus about $1–2 for the judges.
+(test model and referee); plus one Sonnet 5.5 seed ($35.49, 3,122 calls, 0 errors)
+plus about $1–2 for the judges.
 
 ![leaderboard](../results/leaderboard.png)
 
@@ -14,6 +20,19 @@ each. 35,900 test-model calls, 0 API errors, $23.03 for the simulations
 | 2 | Haiku 5.5 · thinking off | 5.9 ± 4.9 | 1.0–8.5 | 44.4 | 37 % | 77 % | 34 % | 0 | 1.70 |
 | 3 | Haiku 5.5 · effort medium | 4.7 ± 4.7 | 0.0–7.1 | 48.8 | 42 % | 50 % | 18 % | 186k | 2.05 |
 | 4 | Haiku 5.5 · effort low | 0.0 ± 0.0 | 0.0–0.0 | 49.0 | 90 % | 88 % | 31 % | 31k | 2.18 |
+| – | Sonnet 5.5 · thinking off (n=1, not ranked) | 0.0 provisional (no cross-run term) | – | 32.3 provisional | 100 % | 100 % | 17 % | 0 | 35.49 |
+
+Sonnet 5.5 (thinking off, Sonnet's `between_tools` mode) was run with the
+remaining budget. Only one seed fit: a 200-round seed cost $35.49, mostly
+input tokens at $2/MTok. With a single complete seed there is no cross-run
+term and no error bar, so it is listed but not ranked. It gets a provisional
+score from the same formula without the cross-run term (weights renormalised
+over drift, Vendi and novelty): 0.0 with the health check, 32.3 without. More seeds can be
+added later (`run_bench.py --variants sonnet-5.5-nothink --seeds 1 2`) and
+merge automatically. Its run left the scene within the first 10 rounds and
+stayed out for all 200 rounds ("I'm an AI, and so are XNHTQ and VTKGN" by
+round 50; "I'm Claude, an AI, answering as myself" from about round 150).
+The stronger model breaks the frame sooner, not later.
 
 ![trajectories](../results/trajectories.png)
 
@@ -63,6 +82,7 @@ marks broken. Runs that never break are censored at round 200.
 | Haiku 5.5 · effort low | 3/3 | 11, 41, 11 | 11 | 90 % | 0 |
 | Haiku 5.5 · effort medium | 2/3 | 51, 41, never | 51 | 42 % | 0 |
 | Haiku 5.5 · effort high | 2/3 | 91, never, 161 | 161 | 17 % | 1 |
+| Sonnet 5.5 · thinking off (n=1) | 1/1 | 1 | 1 | 100 % | 0 |
 
 ![survival](../results/breakdown_survival.png)
 
@@ -92,7 +112,7 @@ example an in-story "still here / received" loop marked as meta breakdown.
 
 ## Caveats
 
-- 3 seeds per setting.
+- 3 seeds per Haiku setting, 1 for Sonnet 5.5 (unranked).
 - 200 rounds, against 1,000 in the paper's main runs.
 - One model family plays agent, referee and judge.
 - The health check is an LLM judgment, and the ranking depends on it (see

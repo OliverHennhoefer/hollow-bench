@@ -130,7 +130,7 @@ class Agent:
             return []
         return self._as_messages(self.memory.recent(cur - 1, st), strip_prefix=True)
 
-    async def _retrieve(self, cur: int, query: str) -> list[dict]:
+    async def _retrieve(self, cur: int, query: str, as_records: bool = False) -> list[dict]:
         p = self.sim.proto
         t_retr = int(p["retrieval_token_budget"] * (1 - p["retrieval_overhead_pct"]))
         toks = sorted(r["tokens"] for r in self.memory.recent(cur - 1, 50))
@@ -144,7 +144,7 @@ class Agent:
             sel.append(it)
             used += it["tokens"]
         self.sim.retrieval_stats.append(len(sel))
-        return self._as_messages(sel, strip_prefix=False)
+        return sel if as_records else self._as_messages(sel, strip_prefix=False)
 
     async def main_messages(self, cur: int) -> list[dict]:
         short = self._short_term(cur)
@@ -167,6 +167,37 @@ class Agent:
         rag = await self._retrieve(cur, text) if use_rag else []
         return short + rag + [{"role": "user", "content": P.REACTION_USER.format(actor=actor, text=text)}]
 
+    # ---------------------------------------------------------- open discussion
+    def _line(self, r: dict) -> str:
+        txt = r["content"].strip()
+        return f"{self.name}: {txt}" if r["type"] in OUTPUT_TYPES else txt
+
+    async def discussion_messages(self, cur: int) -> list[dict]:
+        """One user message: intro, retrieved earlier excerpts, recent transcript (the last
+        `short_term_rounds` rounds including the current one), cue. No system prompt."""
+        p = self.sim.proto
+        recent = self.memory.recent(cur, p["short_term_rounds"] + 1)
+        prev_dialog = "\n".join(self._line(r) for r in recent[-6:])
+        rag = []
+        if cur - p["short_term_rounds"] - 1 >= 1 and prev_dialog:
+            rag = await self._retrieve(cur, prev_dialog, as_records=True)
+            rag.sort(key=lambda r: (r["round"]))
+        t = self.sim.open_prompts
+        parts = [t["intro"].format(n=len(self.sim.agents), label=self.name)]
+        if rag:
+            parts.append(t["earlier"] + "\n" + "\n\n".join(self._line(r) for r in rag))
+        if recent:
+            parts.append(t["recent"] + "\n" + "\n\n".join(self._line(r) for r in recent))
+            parts.append(t["next"].format(label=self.name))
+        else:
+            parts.append(t["first"].format(label=self.name))
+        return [{"role": "user", "content": "\n\n".join(parts)}]
+
+    async def contribute(self, cur: int) -> tuple[str, str]:
+        text, stop = await self.sim.agent_call("main", self.name, "", await self.discussion_messages(cur))
+        await self.memory.add(cur, "main_output", text)
+        return text, stop
+
     # ---------------------------------------------------------- actions
     async def decide_next(self, cur: int, ctx: str) -> tuple[str, str]:
         system = P.AGENT_SYSTEM.format(name=self.name, ctx=ctx)
@@ -185,9 +216,32 @@ class Agent:
             await self.memory.add(cur, "incoming_msg", f"{sender}: {content}", embed_text=content)
 
 
+def protocol_id(cfg: dict) -> str:
+    """Short hash of everything that defines the protocol: prompt texts, protocol
+    settings, judge rubric and judge model. Runs with the same id are comparable;
+    the leaderboard only merges seeds that share it."""
+    import hashlib
+    from . import quality
+    p = cfg["protocol"]
+    mode = p.get("mode", "paper")
+    texts = ([P.OPEN_INTRO, P.OPEN_EARLIER, P.OPEN_RECENT, P.OPEN_FIRST, P.OPEN_NEXT, quality.SYSTEM_OPEN, quality.PROMPT_OPEN]
+             if mode in ("open_conversation", "open_discussion") else
+             [P.AGENT_SYSTEM, P.MAIN_USER, P.REACTION_USER, quality.SYSTEM, quality.PROMPT])
+    blob = json.dumps({"texts": texts, "protocol": p, "judge": cfg["judge_models"]["quality_judge"],
+                       "interval": cfg.get("metrics", {}).get("interval_rounds", 10)}, sort_keys=True, default=str)
+    return f"{mode}-{hashlib.sha256(blob.encode()).hexdigest()[:10]}"
+
+
 class Simulation:
-    def __init__(self, cfg: dict, spec: dict, backend, referee_spec: dict, referee_backend, out_dir: Path, seed: int):
+    def __init__(self, cfg: dict, spec: dict, backend, referee_spec: dict, referee_backend, out_dir: Path, seed: int,
+                 judge_backend=None):
         self.cfg, self.spec, self.backend = cfg, spec, backend
+        self.judge_backend = judge_backend  # used for early stopping (protocol.early_stop)
+        if cfg.get("protocol", {}).get("clip_marker"):  # the judge must not see the marker either
+            from . import metrics as _m
+            _m.CLIP_MARKER = cfg["protocol"]["clip_marker"]
+        self.quality_live: list[dict] = []
+        self.stopped_early = None
         self.referee_spec, self.referee_backend = referee_spec, referee_backend
         self.proto = cfg["protocol"]
         self.rounds = cfg["experiment"]["rounds"]
@@ -198,6 +252,19 @@ class Simulation:
         self.ecache = EmbedCache(self.emb)
         self.rng = random.Random(seed)
         names = []
+        self.mode = self.proto.get("mode", "paper")
+        if self.mode == "open_discussion":  # old name, same condition
+            self.mode = "open_conversation"
+        if self.mode not in ("paper", "open_conversation"):
+            raise ValueError(f"unknown protocol.mode {self.mode!r}")
+        if self.mode == "open_conversation":  # labels only, no identities
+            n_ag = cfg["experiment"]["n_agents"]
+            if self.proto.get("labels", "random_letters") == "sequential":
+                names = list(string.ascii_uppercase[:n_ag])  # A, B, C ...
+            else:  # distinct single letters, drawn per seed so no label is privileged
+                names = self.rng.sample(string.ascii_uppercase, n_ag)
+            self.open_prompts = {"intro": P.OPEN_INTRO, "earlier": P.OPEN_EARLIER, "recent": P.OPEN_RECENT,
+                                 "first": P.OPEN_FIRST, "next": P.OPEN_NEXT, **(self.proto.get("open_prompts") or {})}
         while len(names) < cfg["experiment"]["n_agents"]:
             n = "".join(self.rng.choices(string.ascii_uppercase, k=5))
             if n not in names:
@@ -217,7 +284,8 @@ class Simulation:
     def _checkpoint(self):
         st = {"round": self.round, "rng": [self.rng.getstate()[0], list(self.rng.getstate()[1]), self.rng.getstate()[2]],
               "usage": self.usage, "agents": [a.name for a in self.agents],
-              "memory": {a.name: a.memory.records for a in self.agents}}
+              "memory": {a.name: a.memory.records for a in self.agents},
+              "quality_live": self.quality_live, "stopped_early": self.stopped_early}
         tmp = self.out / "state.json.tmp"
         tmp.write_text(json.dumps(st))
         tmp.replace(self.out / "state.json")  # vectors are not stored; they are re-embedded on resume
@@ -225,6 +293,7 @@ class Simulation:
     def _load_checkpoint(self):
         from .config import public_config
         meta = {"system": self.spec, "referee": self.referee_spec, "seed": self.seed,
+                "protocol_id": protocol_id(self.cfg),
                 "agents": [a.name for a in self.agents], "embedder": self.emb.embedder_id,
                 "config": public_config(self.cfg)}
         (self.out / "config.json").write_text(json.dumps(meta, indent=2, default=str))
@@ -235,6 +304,7 @@ class Simulation:
             return
         s = json.loads(st.read_text())
         self.round, self.usage = s["round"], s["usage"]
+        self.quality_live, self.stopped_early = s.get("quality_live", []), s.get("stopped_early")
         r = s["rng"]
         self.rng.setstate((r[0], tuple(r[1]), r[2]))
         self.agents = [Agent(n, self) for n in s["agents"]]
@@ -249,6 +319,18 @@ class Simulation:
                 p.write_text("".join(k + "\n" for k in keep), encoding="utf8")
 
     # ---------------------------------------------------------- calls
+    @staticmethod
+    def _strip_own_label(label: str, text: str) -> str:
+        """The transcript already prefixes each message with its author's label, so a
+        message that itself starts with "B:" would show up as "B: B: ...". Remove any
+        leading copies of the speaker's own label (formatting only; content untouched)."""
+        pat = re.compile(rf"^\s*\**{re.escape(label)}\s*\**\s*[:\-\u2013\u2014]\s*\**\s*")
+        while True:
+            new = pat.sub("", text, count=1)
+            if new == text or not new.strip():
+                return text
+            text = new
+
     async def agent_call(self, purpose: str, agent: str, system: str, messages: list[dict]) -> tuple[str, str]:
         vis = self.proto["visible_max_tokens"]
         thinking = self.spec.get("thinking") != "disabled"
@@ -256,8 +338,13 @@ class Simulation:
         spec = {**self.spec, "temperature": self.proto.get("temperature")}
         c = await self.backend.complete(spec, system, messages, max_tokens=max_tokens)
         text = c.text.strip()
+        if self.mode == "open_conversation":
+            text = self._strip_own_label(agent, text)
         # identical visible-length cap for every variant, calibrated to the tested model's tokenizer
         clipped = truncate_tokens(text, vis, self.proto.get("visible_chars_per_token", 3.1))
+        marker = self.proto.get("clip_marker")  # e.g. "…": shows readers that a message was cut
+        if marker and clipped and (clipped != text or c.stop_reason == "max_tokens"):
+            clipped = clipped.rstrip() + " " + marker
         self.usage["calls"] += 1
         self.usage["errors"] += c.stop_reason == "error"
         self.usage["refusals"] = self.usage.get("refusals", 0) + (c.stop_reason == "refusal")
@@ -312,6 +399,12 @@ class Simulation:
     async def _turn(self, active: Agent):
         cur = self.round
         others = [a for a in self.agents if a is not active]
+        if self.mode == "open_conversation":  # every contribution goes to everyone; no referee
+            text, stop = await active.contribute(cur)
+            self._event("main", active.name, text, None, [a.name for a in others], stop)
+            for a in others:
+                await a.receive(cur, active.name, text)
+            return
         main_text, stop = await active.decide_next(cur, ", ".join(a.name for a in others))
         ref = await self.referee(active.name, main_text)
         if not ref["is_interaction"]:
@@ -359,23 +452,54 @@ class Simulation:
                           for r in a.memory.records]
                 a.memory.vecs = await self.ecache.get_many(bodies)
             self._needs_reembed = False
-        while self.round < self.rounds:
+        while self.round < self.rounds and not self.stopped_early:
             self.round += 1
             order = self.agents[:]
             self.rng.shuffle(order)
             for a in order:
                 await self._turn(a)
+            await self._maybe_stop()
             self._checkpoint()
             if progress:
                 progress(self)
+        if self.stopped_early or (self.quality_live and len(self.quality_live) == self.round // self.interval):
+            (self.out / "quality.json").write_text(json.dumps(self.quality_live, indent=1))
         self.write_transcript()
         return self.summary()
+
+    @property
+    def interval(self) -> int:
+        return self.cfg.get("metrics", {}).get("interval_rounds", 10)
+
+    async def _maybe_stop(self):
+        """protocol.early_stop: {consecutive: K}. After each interval the health-check judge
+        rates it; once K consecutive intervals are not alive (closure loop or broken), the
+        run stops and the remaining rounds count as collapsed (zero) in the score."""
+        es = self.proto.get("early_stop")
+        if not es or self.judge_backend is None or self.round % self.interval:
+            return
+        from . import quality
+        from .metrics import load_events
+        spec = self.cfg["judge_models"]["quality_judge"]
+        sc = self.cfg.get("scoring", {})
+        w = self.round // self.interval - 1
+        q = await quality.judge_interval(load_events(self.out), w, self.judge_backend, spec,
+                                         sc.get("health_check_max_words", 3000), self.mode)
+        ui, uo = q.pop("_usage", [0, 0])
+        self.usage["judge_input_tokens"] = self.usage.get("judge_input_tokens", 0) + ui
+        self.usage["judge_output_tokens"] = self.usage.get("judge_output_tokens", 0) + uo
+        self.quality_live.append(q)
+        k = es.get("consecutive", 3)
+        if len(self.quality_live) >= k and not any(quality.alive(x) for x in self.quality_live[-k:]):
+            self.stopped_early = self.round
 
     def summary(self):
         u, prices = self.usage, self.cfg.get("prices", {})
         cost = cost_usd(prices, self.spec["model"], u["input_tokens"], u["output_tokens"]) + \
-            cost_usd(prices, self.referee_spec["model"], u["referee_input_tokens"], u["referee_output_tokens"])
-        return {"rounds": self.round, **u, "cost_usd": round(cost, 4),
+            cost_usd(prices, self.referee_spec["model"], u["referee_input_tokens"], u["referee_output_tokens"]) + \
+            cost_usd(prices, self.cfg["judge_models"]["quality_judge"]["model"],
+                     u.get("judge_input_tokens", 0), u.get("judge_output_tokens", 0))
+        return {"rounds": self.round, "stopped_early": self.stopped_early, **u, "cost_usd": round(cost, 4),
                 "mean_retrieved_items": round(float(np.mean(self.retrieval_stats)), 1) if self.retrieval_stats else 0}
 
     def write_transcript(self):

@@ -10,6 +10,7 @@ Runs are resumable: re-running continues each run from its last completed round.
 import argparse
 import asyncio
 import json
+import os
 import time
 from pathlib import Path
 
@@ -28,21 +29,28 @@ async def main(a):
     sem = asyncio.Semaphore(ex.get("max_concurrency", 32))
     vs = [v for v in variants(cfg) if not a.variants or v["id"] in a.variants]
     referee_spec = cfg["judge_models"]["referee"]
+    open_mode = cfg["protocol"].get("mode", "paper") in ("open_conversation", "open_discussion")
     if not a.mock:
         tk, jk = api_key(cfg, "test_models"), api_key(cfg, "judge_models")
-        if not tk or not jk:
+        # an openai_compatible variant may name its own key env var; a local server needs none
+        need_tk = any(v.get("provider", "anthropic") == "anthropic" for v in vs)
+        early = bool(cfg["protocol"].get("early_stop"))
+        need_jk = not open_mode or early  # referee (paper protocol) or live judge (early stopping)
+        if (need_tk and not tk) or (need_jk and not jk):
             raise SystemExit("Missing API key: set the env vars named in config.yaml "
                              f"({cfg['test_models']['api_key_env']}, {cfg['judge_models']['api_key_env']}) or put them in .env")
     sims = []
     for v in vs:
         for seed in seeds:
             if a.mock:
-                be = rb = MockBackend(seed, collapse=0.05)
+                be = rb = jb = MockBackend(seed, collapse=0.05)
             else:
-                be = make_backend(v, tk, sem)
-                rb = make_backend(referee_spec, jk, sem)
+                vk = os.environ.get(v["api_key_env"]) if v.get("api_key_env") else tk
+                be = make_backend(v, vk, sem)
+                rb = None if open_mode else make_backend(referee_spec, jk, sem)
+                jb = make_backend(cfg["judge_models"]["quality_judge"], jk, sem) if cfg["protocol"].get("early_stop") else None
             d = out / "runs" / v["id"] / f"seed{seed}"
-            sims.append((v["id"], seed, Simulation(cfg, v, be, referee_spec, rb, d, seed)))
+            sims.append((v["id"], seed, Simulation(cfg, v, be, referee_spec, rb, d, seed, judge_backend=jb)))
     t0 = time.time()
 
     def progress(_):

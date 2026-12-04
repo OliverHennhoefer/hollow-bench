@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>Do multi-agent LLM conversations keep exploring, or go hollow?</b>
+  <b>Left alone together, assistant models don't drift into semantic collapse. They wrap up.</b>
 </p>
 
 <p align="center">
@@ -23,29 +23,38 @@
 
 ---
 
-Three agents share an empty world with no task, for 200 rounds. HollowBench measures whether
-their conversation keeps moving into new territory, or collapses semantically while the
-wording keeps changing. It implements the protocol of Kong, Lai, Piao & Evans,
-*Multi-large language model systems exhibit robust semantic collapse* (Nature Machine
-Intelligence, 2026), as a reproducible harness with a leaderboard.
+HollowBench puts several instances of a model into a conversation with no topic, goal or
+end, and measures how long it stays alive (**alive rounds**) and how much ground it covers
+(**effective topics**) before it goes hollow. In every run so far the participants agree
+the conversation has reached a natural close, thank each other, and keep saying so. More
+thinking delays that point; it does not remove it.
+
+It started as an implementation of Kong, Lai, Piao & Evans, *Multi-large language model
+systems exhibit robust semantic collapse* (Nature Machine Intelligence, 2026). That
+replication is kept as an appendix, but the paper's role-play framing made agents step out
+of character, which its metrics score as collapse, so HollowBench uses an open
+conversation instead.
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt            # plus the BGE embedder and Brown corpus, see AGENTS.md
 cp .env.example .env                       # HB_TEST_API_KEY, HB_JUDGE_API_KEY
-python run_bench.py --mock --rounds 3 --out /tmp/hb_mock   # offline smoke test, no API calls
-python run_bench.py && python judge_quality.py && python make_leaderboard.py
+python run_bench.py --config config_open.yaml --mock --rounds 3 --out /tmp/hb_mock   # offline smoke test
+python run_bench.py --config config_open.yaml --variants <id> --seeds 0 1 2
+python make_leaderboard.py --config config_open.yaml --results results_open_v6
 ```
 
-Everything is set in [`config.yaml`](config.yaml). To add a model, add a variant there and
-run it on seeds 0–2. Setup details, pinned versions and the embedder checksum are in
-[AGENTS.md](AGENTS.md).
+Everything is set in [`config_open.yaml`](config_open.yaml) (the paper replication uses
+[`config.yaml`](config.yaml)). To add a model, add a variant there, including any
+OpenAI-compatible endpoint. Setup details, pinned versions and the embedder checksum are
+in [AGENTS.md](AGENTS.md).
 
 ## Docs
 
-- [Methodology](docs/methodology.md): protocol vs. the paper, metrics, score, health check, embedder
-- [Results v0.2](docs/results-v0.2.md): full table, trajectories, breakdown onset, embedder validation, caveats
+- [Results](docs/results.md): alive rounds and effective topics per system
+- [Methodology](docs/methodology.md): protocol, headline metrics, judge validation, how the protocol evolved
+- [Appendix: paper replication](docs/results-v0.2.md): reference protocol results, breakdown onset, embedder validation
 - [Repository layout](docs/layout.md): what every file and result folder contains
 - [AGENTS.md](AGENTS.md): setup, configuration and the full pipeline
 - [website/](website/README.md): the leaderboard site (GitHub Pages)

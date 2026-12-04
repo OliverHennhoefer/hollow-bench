@@ -2,7 +2,7 @@
 """Render templates/pages/*.html into site/*.html.
 
 The benchmark name lives in one place, site.json:
-    {"name": "HorizonBench", "score_name": "HorizonScore", "repo_url": ""}
+    {"name": "HollowBench", "score_name": "Exploration Score", "repo_url": ""}
 Change it there and rerun this script; every page, title and label follows.
 
 Tokens: {{NAME}}, {{NAME_UPPER}}, {{SCORE}}, {{SITE_URL}}, {{REPO_LINK}};

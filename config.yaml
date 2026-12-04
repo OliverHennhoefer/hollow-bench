@@ -9,7 +9,7 @@ experiment:
   seeds: [0, 1, 2]       # independent runs per system
   max_concurrency: 32    # parallel API requests across all runs
   abort_error_rate: 0.01 # a run stops if more than 1% of its API calls fail
-  budget_usd: null      # stop all runs once total spend (test + referee) reaches this; resumable
+  budget_usd: null       # stop all runs once total spend (test + referee) reaches this; resumable
 
 # Simulation protocol, defaults copied from the paper's code
 # (github.com/TeerryKkkk/semantic-collapse-replication, simulation/config.py)
@@ -36,6 +36,8 @@ test_models:
     - {id: haiku-5.5-low,     label: "Haiku 5.5 · effort low",    thinking: adaptive, effort: low}
     - {id: haiku-5.5-medium,  label: "Haiku 5.5 · effort medium", thinking: adaptive, effort: medium}
     - {id: haiku-5.5-high,    label: "Haiku 5.5 · effort high",   thinking: adaptive, effort: high}
+    # Stronger-model comparison (run with --variants sonnet-5.5-nothink; about $35 per 200-round seed)
+    - {id: sonnet-5.5-nothink, label: "Sonnet 5.5 · thinking off", model: claude-sonnet-5-5, thinking: between_tools, effort: medium}
 
 # Models that classify or judge text. Fixed for all entrants.
 judge_models:
@@ -78,3 +80,4 @@ scoring:
 # USD per million tokens (input, output), prompts up to 100K tokens
 prices:
   claude-haiku-5-5: [0.10, 0.50]
+  claude-sonnet-5-5: [2.00, 10.00]

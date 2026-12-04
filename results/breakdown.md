@@ -8,6 +8,7 @@ Source: the interval health check (`quality.json`). A run *breaks* at the first 
 | Haiku 5.5 · effort low | 3/3 | 11, 41, 11 | 11 | 90% | 0 |
 | Haiku 5.5 · effort medium | 2/3 | 51, 41, >200 | 51 | 42% | 0 |
 | Haiku 5.5 · effort high | 2/3 | 91, >200, 161 | 161 | 17% | 1 |
+| Sonnet 5.5 · thinking off | 1/1 | 1 | 1 | 100% | 0 |
 
 ## Per run (x = broken interval)
 
@@ -25,3 +26,4 @@ Source: the interval health check (`quality.json`). A run *breaks* at the first 
 | Haiku 5.5 · effort high | seed0 | 91 | 45% | `.........x..xxxxxxxx` |
 | Haiku 5.5 · effort high | seed1 | never | 0% | `....................` |
 | Haiku 5.5 · effort high | seed2 | 161 | 5% | `................x...` |
+| Sonnet 5.5 · thinking off | seed0 | 1 | 100% | `xxxxxxxxxxxxxxxxxxxx` |

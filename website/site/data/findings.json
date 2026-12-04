@@ -41,5 +41,26 @@
         "body": "Three seeds give wide error bars, and leaving one out can put thinking-off first. The robust result is that effort low scores 0 on every weighting: all three of its runs broke down by round 50."
       }
     ]
+  },
+  "2026-12-04": {
+    "intro": "From the 4 Dec 2026 run: open-conversation protocol, 3 participants, up to 200 rounds. Claude Haiku 5.5 at three thinking settings (3 seeds each) and Claude Sonnet 5.5 with thinking off (2 seeds), $7.19 in all including the judge (the effort-low seeds are reused from the previous run).",
+    "items": [
+      {
+        "title": "They wrap up",
+        "body": "In every run the conversation dies the same way: the participants agree it has reached a natural close, thank each other, and then keep saying so (“I’m stopping here”, “nothing to add”). Non-substantive messages are overwhelmingly closing messages, not repetition, incoherence or refusals."
+      },
+      {
+        "title": "More thinking delays it",
+        "body": "Every Haiku 5.5 run on effort high (45, 49 and 30+ alive rounds) outlived every run on thinking off or effort low (2 to 15). It delays the wrap-up; it does not remove it."
+      },
+      {
+        "title": "Size, so far, doesn’t clearly help",
+        "body": "Sonnet 5.5 is inconclusive at two seeds: one wrapped up by round 6, the other reached 51 after one revival (idle, then a new subject, then idle again)."
+      },
+      {
+        "title": "Saying there is no end doesn’t help",
+        "body": "The intro tells participants the conversation has no set topic, goal or end. They end it anyway. In the earlier paper framing the failure looked different (agents stepping out of a role-play), which is why the benchmark moved to an open conversation."
+      }
+    ]
   }
 }

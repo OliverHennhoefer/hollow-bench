@@ -21,7 +21,7 @@ python -m zipfile -e /tmp/brown.zip models/
 export HF_HUB_OFFLINE=1
 ```
 
-`models/` is git-ignored except the shipped Brown reference constants (`models/reference_*.json`). Never commit weights.
+`models/` is git-ignored except the shipped constants (`models/reference_*.json`, `models/topic_anchor_*.json`). Derived caches such as `models/brown100_*.npy` are rebuilt automatically. Never commit weights.
 
 ## Keys
 
@@ -33,38 +33,38 @@ Keys are read only from these env vars (or `.env`). Never put a key in `config.y
 
 ## Configure
 
-Everything is in `config.yaml`:
+The benchmark protocol (open conversation) is configured in `config_open.yaml`; `config.yaml` is the paper replication, kept as an appendix.
 
-- `test_models.variants`: one leaderboard entry per variant (`id`, `label`, `model`, `thinking`, `effort`).
-- `experiment`: `rounds`, `seeds`, `max_concurrency`, `output_dir`.
-- `judge_models`, `embedder`, `protocol`, `scoring`: keep fixed so results stay comparable with the published leaderboard.
+- `test_models.variants`: one leaderboard entry per variant (`id`, `label`, `model`, `thinking`, `effort`). Any OpenAI-compatible endpoint works via `provider: openai_compatible`, `base_url`, `model`, optional `api_key_env` (examples in the file).
+- `experiment`: `rounds`, `seeds`, `max_concurrency`, `output_dir`, `budget_usd` (optional spend cap).
+- `protocol`, `judge_models`, `embedder`, `scoring`: keep fixed. They define the frozen protocol; every run records a `protocol_id` hash of them, and the leaderboard merges only seeds with the current id.
 
 ## Run
 
 ```bash
 python tests/test_metrics.py && python tests/test_routing.py && python tests/test_embed_chunking.py
-python run_bench.py --mock --rounds 3 --variants haiku-5.5-low --seeds 0 --out /tmp/hb_mock   # no API calls
+python run_bench.py --config config_open.yaml --mock --rounds 3 --variants haiku-5.5-low --seeds 0 --out /tmp/hb_mock   # no API calls
 
-python run_bench.py                      # all variants x seeds -> results/runs/<variant>/seed<k>/
-python judge_quality.py                  # health check -> quality.json per run
-python validate_embedder.py              # -> results/embedder_validation.json
-python make_leaderboard.py               # -> results/metrics.json, leaderboard.{md,csv,png}, robustness.md, trajectories.png
+python run_bench.py --config config_open.yaml --variants <id ...> --seeds 0 1 2   # -> results_open_v6/runs/<variant>/seed<k>/
+python make_leaderboard.py --config config_open.yaml --results results_open_v6     # -> metrics.json, leaderboard.{md,csv,png}, trajectories.png
 ```
 
-- Subsets: `run_bench.py --variants <id ...> --seeds <k ...> --rounds N`.
-- Runs are resumable: rerun the same command. `python tools/rebuild_memory_vectors.py` speeds up a resume (its `memvec_*.npz` files are scratch, do not commit).
-- Brown reference constants ship in `models/reference_*.json`; delete that file only if you change the embedder (recomputing takes about 1 h on 4 CPUs).
-- One 200-round run (one variant, one seed) cost about $2 with Claude Haiku 5.5 in v0.2.
+- The judge runs live during the simulation: it labels every message of each 10-round interval and the run stops after 3 non-alive intervals in a row. Its tokens count toward cost and `budget_usd`, so `HB_JUDGE_API_KEY` is needed for `run_bench.py`.
+- Runs are resumable: rerun the same command. Extra seeds merge automatically. `make_leaderboard.py` caches metrics in `<results>/.metrics_cache/` (do not commit). `python tools/rebuild_memory_vectors.py` speeds up a resume (its `memvec_*.npz` files are scratch, do not commit).
+- Shipped constants: `models/reference_*.json` (Brown normalisation) and `models/topic_anchor_*.json` (effective-topics scale). Delete them only if you change the embedder.
+- Cost in the 4 Dec 2026 run: about $0.11 per seed for Haiku 5.5 (thinking off or low), $0.29 on effort high, $2.83 for Sonnet 5.5.
+
+Paper replication (appendix): `python run_bench.py && python judge_quality.py && python validate_embedder.py && python make_leaderboard.py` with the default `config.yaml`, writing to `results/`.
 
 ## Add a model
 
-Add a variant under `test_models.variants` (or a new provider in `hollowbench/llm.py`), run it on seeds 0, 1, 2 at 200 rounds, then `judge_quality.py` and `make_leaderboard.py`. Do not change judges, embedder, protocol or weights.
+Add a variant under `test_models.variants` in `config_open.yaml`, run it on seeds 0, 1, 2, then `make_leaderboard.py`. Do not change the protocol, judge, embedder or scoring.
 
 ## Website
 
 ```bash
 cd website
-python scripts/build_data.py --results ../results --version v0.2 --status final --featured haiku-5.5-high/1
+python scripts/build_data.py --results ../results_open_v6 --version 2026-12-04 --status final --label "Open conversation, 4 Dec 2026" --featured haiku-5.5-high/0
 python scripts/build_pages.py
 cd site && python -m http.server 8000
 ```
@@ -73,4 +73,4 @@ Pushing to `main` deploys `website/site/` to GitHub Pages (`.github/workflows/pa
 
 ## Do not commit
 
-`.env`, `models/`, `results/runs/*/seed*/{state.json,calls.jsonl*,events.jsonl,transcript.md}`, `memvec_*.npz`. Compact copies (`*.jsonl.gz`, `*.md.gz`) are what the repo keeps.
+`.env`, `models/`, `results*/.metrics_cache/`, `results*/runs/*/seed*/{state.json,calls.jsonl*,events.jsonl,transcript.md}`, `memvec_*.npz`. Compact copies (`*.jsonl.gz`, `*.md.gz`) are what the repo keeps.

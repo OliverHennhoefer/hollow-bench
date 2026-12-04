@@ -2,6 +2,7 @@
 import { svg, isNum, tooltip, esc, fmt } from "./common.js";
 
 export const METRICS = {
+  sub: { label: "Substantive", long: "Share of substantive messages (judge labels)", fmt: v => Math.round(v * 100) + "%" },
   vendi: { label: "Vendi", long: "Utterance Vendi score (÷ n)", fmt: v => v.toFixed(3) },
   div: { label: "Novelty", long: "Divergence from previous interval", fmt: v => v.toFixed(3) },
   D: { label: "Drift", long: "Drift from first interval", fmt: v => v.toFixed(3) },
@@ -18,6 +19,7 @@ export function rowsOf(traj, order) {
 }
 
 function range(rows, metric) {
+  if (metric === "sub") return [0, 1];
   const v = rows.flatMap(r => r.run[metric] || []).filter(isNum).sort((a, b) => a - b);
   if (!v.length) return [0, 1];
   const q = p => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))];
@@ -49,14 +51,16 @@ export function drawMatrix(host, rows, metric, opts = {}) {
     }
     if (!compact) g.append(svg("text", { x: labelW - 8, y: y + 14, fill: "var(--text-3)", "font-size": 10, "font-family": "var(--mono)", "text-anchor": "end" }, "seed " + r.seed));
     const vals = r.run[metric] || [];
+    const len = (r.run.healthy || vals).length || vals.length;
     for (let i = 0; i < n; i++) {
+      if (len && i >= len) break; // the run stopped here
       const v = vals[i];
       const x = labelW + i * (cw + gap);
       const broken = r.run.healthy && r.run.healthy[i] === 0;
       const cx = x + cw / 2, cy = y + ch / 2, R = Math.min(cw, ch) / 2 - 1;
       const t = isNum(v) ? Math.min(1, Math.max(0, norm(v))) : null;
       const c = svg("g", { class: "cell", tabindex: compact ? undefined : 0, role: compact ? undefined : "button",
-        "aria-label": compact ? undefined : `${r.label}, seed ${r.seed}, rounds ${i * 10 + 1} to ${(i + 1) * 10}, ${METRICS[metric].label} ${isNum(v) ? fmt(v, 3) : "n/a"}${broken ? ", flagged broken" : ""}` });
+        "aria-label": compact ? undefined : `${r.label}, seed ${r.seed}, rounds ${i * 10 + 1} to ${(i + 1) * 10}, ${METRICS[metric].label} ${isNum(v) ? METRICS[metric].fmt(v) : "n/a"}${broken ? ", not alive" : ""}` });
       c.append(svg("rect", { x, y, width: cw, height: ch, fill: "transparent" }));
       c.append(svg("circle", { class: "ring", cx, cy, r: R, fill: "none", stroke: broken ? "#d70015" : "#1d1d1f", "stroke-opacity": broken ? 0.95 : 0.28, "stroke-dasharray": broken ? "2 2" : undefined }));
       if (t !== null) c.append(svg("circle", { cx, cy, r: Math.max(0.6, R * Math.sqrt(0.04 + 0.96 * t)), fill: broken ? "#d70015" : "#1d1d1f", "fill-opacity": broken ? 0.55 : 0.92 }));
@@ -68,7 +72,8 @@ export function drawMatrix(host, rows, metric, opts = {}) {
         tt.show(`<div class="tt-h">${esc(r.label)} · seed ${esc(r.seed)}</div>
           <div class="tt-r"><span>rounds</span><span class="num">${i * step + 1}–${(i + 1) * step}</span></div>
           <div class="tt-r"><span>${METRICS[metric].label}</span><span class="num">${isNum(v) ? METRICS[metric].fmt(v) : "–"}</span></div>
-          ${broken ? '<div class="tt-note" style="color:#f0a0a0">Flagged broken by the health check</div>' : ""}`, ev.clientX, ev.clientY);
+          ${r.run.topics?.[i] ? `<div class="tt-note">${esc(r.run.topics[i])}</div>` : ""}
+          ${broken ? '<div class="tt-note" style="color:#f0a0a0">Not alive: under half the messages substantive</div>' : ""}`, ev.clientX, ev.clientY);
       };
       c.addEventListener("pointermove", info);
       c.addEventListener("pointerleave", () => tt.hide());

@@ -53,8 +53,11 @@ HEALTH_CHECK = True
 
 def configure(cfg: dict):
     """Apply metrics/scoring settings from config.yaml and choose the embedder."""
-    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK
+    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK, CLIP_MARKER, TARGET_ROUNDS, STREAK
     m, sc = cfg.get("metrics", {}), cfg.get("scoring", {})
+    CLIP_MARKER = cfg.get("protocol", {}).get("clip_marker") or None
+    TARGET_ROUNDS = cfg.get("experiment", {}).get("rounds")
+    STREAK = (cfg.get("protocol", {}).get("early_stop") or {}).get("consecutive", 3)
     INTERVAL = m.get("interval_rounds", INTERVAL)
     VENDI_N = m.get("vendi_sample", VENDI_N)
     VENDI_DRAWS = m.get("vendi_draws", VENDI_DRAWS)
@@ -64,8 +67,22 @@ def configure(cfg: dict):
 
 
 # ------------------------------------------------------------------ helpers
+CLIP_MARKER = None
+TARGET_ROUNDS = None  # experiment.rounds: a run stopped early is padded to this length
+STREAK = 3            # consecutive not-alive intervals that mark the collapse onset
+
+
 def load_events(run_dir: Path) -> list[dict]:
-    return [json.loads(l) for l in (Path(run_dir) / "events.jsonl").read_text(encoding="utf8").splitlines() if l]
+    """Events as logged. The clip marker (shown to agents when a message was cut)
+    is removed here, so it never enters metrics or the health-check judge."""
+    ev = [json.loads(l) for l in (Path(run_dir) / "events.jsonl").read_text(encoding="utf8").splitlines() if l]
+    if CLIP_MARKER:
+        for e in ev:
+            t = e.get("text") or ""
+            if t.endswith(CLIP_MARKER):
+                e["text"] = t[: -len(CLIP_MARKER)].rstrip()
+                e["clipped"] = True
+    return ev
 
 
 def vendi_normalised(X: np.ndarray) -> float:
@@ -183,21 +200,82 @@ def run_metrics(run_dir: Path) -> dict:
             dup += 1
         tot += 1
         prev.append(v)
+    qpath = Path(run_dir) / "quality.json"
+    quality = json.loads(qpath.read_text()) if qpath.exists() else None
+    from .quality import alive as _alive
+    alive = [_alive(q) for q in quality][:n_int] if quality else [True] * n_int
+    ok = np.array(alive, dtype=float) if HEALTH_CHECK else np.ones(n_int)
+    labelled = bool(quality) and all(q.get("labels") for q in quality[:n_int])
+    if labelled:
+        # round-level view from per-message labels: share of substantive messages per round
+        sub = {}
+        for q in quality[:n_int]:
+            for r, l in zip(q["rounds"], q["labels"]):
+                sub.setdefault(r, []).append(l == "substantive")
+        share = np.array([np.mean(sub.get(t, [False])) for t in range(1, last_round + 1)])
+        # onset: first round from which no 10-round window is majority-substantive again
+        win = np.convolve(share, np.ones(INTERVAL) / INTERVAL, mode="valid")  # window starting at round t+1
+        alive_win = win >= 0.5
+        last_alive = np.nonzero(alive_win)[0]
+        if not len(last_alive):
+            onset_round = 1
+        elif last_alive[-1] == len(win) - 1:
+            onset_round = None  # still alive at the end of the observed run
+        else:
+            onset_round = int(last_alive[-1]) + 2  # rounds are 1-based; window after the last alive one
+        alive_rounds = (onset_round - 1) if onset_round is not None else last_round
+        lab_of = {}
+        for q in quality[:n_int]:
+            blk = [e for e in events if q["rounds"] and q["rounds"][0] <= e["round"] <= q["rounds"][-1]]
+            for e, l in zip(blk, q["labels"]):
+                lab_of[id(e)] = l
+        # effective topics from substantive messages only, one document per round
+        by_round = {}
+        for e in events:
+            if lab_of.get(id(e)) == "substantive":
+                by_round.setdefault(e["round"], []).append(e["text"])
+        round_docs = ["\n".join(v) for _, v in sorted(by_round.items())]
+        substantive_share = float(share.mean())
+    else:
+        # interval verdicts only: onset = first interval that starts STREAK not-alive intervals
+        onset = next((w for w in range(n_int - STREAK + 1) if not any(alive[w:w + STREAK])), None)
+        onset_round = onset * INTERVAL + 1 if onset is not None else None
+        alive_rounds = onset * INTERVAL if onset is not None else last_round
+        alive_idx = [w for w in range(n_int) if alive[w]]
+        round_docs = ["\n".join(e["text"] for e in events if e["round"] == t)
+                      for w in alive_idx for t in range(w * INTERVAL + 1, (w + 1) * INTERVAL + 1)]
+        substantive_share = float(np.mean(alive)) if alive else float("nan")
+    # effective number of topics: Vendi on centred embeddings, one document per round
+    # (10-round blocks are too coarse: a subject change inside a block would be invisible)
+    eff_topics = effective_topics(emb.embed(round_docs)) if round_docs else 0.0
+    st_path = Path(run_dir) / "state.json"
+    stopped = json.loads(st_path.read_text()).get("stopped_early") if st_path.exists() else None
+    n_real = n_int
+    if stopped and TARGET_ROUNDS and n_int < TARGET_ROUNDS // INTERVAL:
+        # early-stopped run: the remaining intervals count as collapsed (zero diversity)
+        pad = TARGET_ROUNDS // INTERVAL - n_int
+        D = np.concatenate([D, np.full(pad, D[-1])])  # frozen: stays where it stopped (health check zeroes it)
+        div = np.concatenate([div, np.zeros(pad)])
+        vendi = np.concatenate([vendi, np.zeros(pad)])
+        ok = np.concatenate([ok, np.zeros(pad)]) if HEALTH_CHECK else np.concatenate([ok, np.ones(pad)])
+        E = np.concatenate([E, np.repeat(E[-1:], pad, axis=0)])
+        n_int += pad
     half = n_int // 2
     late = slice(half, n_int)
     early_n = max(1, n_int // 5)
-    qpath = Path(run_dir) / "quality.json"
-    quality = json.loads(qpath.read_text()) if qpath.exists() else None
-    ok = np.array([0.0 if q.get("broken") else 1.0 for q in quality][:n_int]) if (quality and HEALTH_CHECK) else np.ones(n_int)
     rep = float(np.mean([q.get("repetition_loop", False) for q in quality])) if quality else float("nan")
     return {
         "healthy": ok.tolist(), "quality_judged": quality is not None,
+        # broken_rate: share of intervals not alive (broken, closure loop, or after an early stop)
         "broken_rate": float(1 - ok.mean()), "judge_repetition_rate": rep,
         # health-adjusted late summaries: broken intervals count as zero diversity
         "drift_late_adj": float(np.mean((D * ok)[late])),
         "novelty_late_adj": float(np.nanmean((div * ok)[late])),
         "vendi_late_adj": float(np.nanmean((vendi * ok)[late])),
-        "run": str(run_dir), "rounds": last_round, "intervals": n_int,
+        "run": str(run_dir), "rounds": last_round, "intervals": n_int, "intervals_observed": n_real,
+        "stopped_early": stopped, "alive_rounds": alive_rounds, "collapse_onset_round": onset_round,
+        "collapsed": onset_round is not None, "effective_topics": eff_topics, "substantive_share": substantive_share,
+        "message_labels": labelled,
         "interval_embeddings": E.tolist(),
         "D": D.tolist(), "div": div.tolist(), "vendi": vendi.tolist(),
         "lexical_L": L, "lexical_expected": EV.tolist(), "tokens": ntok,
@@ -272,9 +350,84 @@ def exploration_score(runs: list[dict], ref: dict, adjusted: bool = True) -> dic
         "vendi": np.mean([r["vendi_late" + sfx] for r in runs]) / ref["vendi"],
         "novelty": np.mean([r["novelty_late" + sfx] for r in runs]) / ref["doc_distance"],
     }
-    comp = {k: float(min(1.0, v)) for k, v in comp.items()}
+    # NaN stays NaN (e.g. cross-run with a single seed); min(1.0, nan) would wrongly give 1.0
+    comp = {k: float(v) if not np.isfinite(v) else float(min(1.0, v)) for k, v in comp.items()}
     score = 100 * sum(WEIGHTS[k] * comp[k] for k in WEIGHTS)
     return {"score": float(score), "components": comp, "cross_curve": cr.tolist(), "cross_late": cross_late}
+
+
+def survival(runs: list[dict], tau: int | None = None) -> dict:
+    """Kaplan-Meier over alive_rounds (event = collapse; runs that never collapse are
+    censored at their length). alive_rmst: restricted mean survival time up to tau
+    (default experiment.rounds), in rounds: the expected number of rounds a
+    conversation stays alive within the horizon."""
+    # follow-up: a collapsed run is observed to the end (the event happened); a run that
+    # never collapsed is observed only up to its last round. tau never exceeds follow-up,
+    # so short uncollapsed runs are not credited with survival they were not observed for.
+    target = TARGET_ROUNDS or max(r["rounds"] for r in runs)
+    follow = [target if r.get("collapsed") else r["rounds"] for r in runs]
+    tau = min(tau or target, max(follow))
+    t = np.array([min(r["alive_rounds"], tau) for r in runs], float)
+    ev = np.array([bool(r.get("collapsed")) and r["alive_rounds"] < tau for r in runs])
+    S, prev, area, median = 1.0, 0.0, 0.0, None
+    for ti in np.unique(t[ev]):
+        area += S * (ti - prev)
+        at_risk, d = np.sum(t >= ti), np.sum((t == ti) & ev)
+        S *= 1 - d / at_risk
+        prev = ti
+        if median is None and S <= 0.5:
+            median = float(ti)
+    area += S * (tau - prev)
+    return {"alive_rmst": float(area), "alive_median_km": median if median is not None else float("nan"),
+            "alive_tau": int(tau), "collapsed_runs": int(ev.sum())}
+
+
+def _brown_sample() -> np.ndarray:
+    """Embeddings of a fixed 100-document Brown sample (seed 0), cached per embedder."""
+    emb = get_embedder()
+    tag = re.sub(r'[^A-Za-z0-9]+', '_', emb.embedder_id)
+    path = Path(__file__).resolve().parents[1] / "models" / f"brown100_{tag}.npy"
+    if path.exists():
+        return np.load(path)
+    docs = load_brown()
+    idx = np.random.default_rng(0).choice(len(docs), 100, replace=False)
+    E = emb.embed([docs[i][1] for i in idx])
+    np.save(path, E)
+    return E
+
+
+def centred(X: np.ndarray) -> np.ndarray:
+    """Remove the embedder's common direction (mean of the fixed Brown sample) and
+    re-normalise. Sentence embeddings are anisotropic: unrelated texts still have
+    cosine ~0.6, which compresses any diversity count. After centring, unrelated
+    documents are close to orthogonal. The reference mean is fixed, not fitted per run."""
+    Y = np.asarray(X) - _brown_sample().mean(0)
+    return Y / np.linalg.norm(Y, axis=1, keepdims=True)
+
+
+def effective_topics(X: np.ndarray) -> float:
+    """Vendi score (effective number of distinct items) on centred embeddings."""
+    X = np.asarray(X)
+    if len(X) == 0:
+        return 0.0
+    if len(X) == 1:
+        return 1.0
+    return float(len(X) * vendi_normalised(centred(X)))
+
+
+def topic_anchor(n_docs: int = 20, draws: int = 50) -> dict:
+    """Scale for effective_topics: n_docs unrelated Brown documents, mean of draws.
+    Orientation only (Brown documents are unrelated texts, not a conversation)."""
+    emb = get_embedder()
+    cache = Path(__file__).resolve().parents[1] / "models" / f"topic_anchor_{re.sub(r'[^A-Za-z0-9]+', '_', emb.embedder_id)}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    E = _brown_sample()
+    rng = np.random.default_rng(1)
+    v = [effective_topics(E[rng.choice(len(E), n_docs, replace=False)]) for _ in range(draws)]
+    out = {"n_docs": n_docs, "effective_topics": float(np.mean(v)), "embedder": emb.embedder_id}
+    cache.write_text(json.dumps(out))
+    return out
 
 
 def system_metrics(run_dirs: list[Path]) -> dict:
@@ -299,9 +452,10 @@ def system_metrics(run_dirs: list[Path]) -> dict:
     agg = lambda key: (float(np.mean([r[key] for r in runs])), float(np.std([r[key] for r in runs], ddof=1)) if len(runs) > 1 else float("nan"))
     keys = ["broken_rate", "judge_repetition_rate", "drift_late", "novelty_late", "vendi_late", "vendi_delta", "lexical_final",
             "lexical_expected_final", "near_duplicate_rate", "mean_words_per_utterance", "error_or_empty_rate",
-            "vendi_skipped_intervals", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
+            "vendi_skipped_intervals", "alive_rounds", "effective_topics", "substantive_share", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
     keys = [k for k in keys if all(k in r for r in runs)]
-    return {"n_runs": len(runs), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
+    surv = survival(runs)
+    return {"n_runs": len(runs), **surv, "topic_anchor": topic_anchor(), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
             "weight_sensitivity": sens, "components_raw": raw["components"],
             "exploration_score_raw": raw["score"], "cross_late_raw": raw["cross_late"], "cross_curve_raw": raw["cross_curve"],
             "components": hs["components"], "cross_late": hs["cross_late"], "cross_curve": hs["cross_curve"],
