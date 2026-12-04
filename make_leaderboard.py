@@ -64,7 +64,10 @@ def main(a):
         # only complete seeds count (default: the configured number of rounds); partial seeds,
         # e.g. cut off by budget_usd, are skipped and listed
         need = a.min_rounds or cfg["experiment"]["rounds"]
-        partial = [d.name for d in dirs if json.loads((d / "state.json").read_text())["round"] < need]
+        def done(d):  # complete = all rounds, or stopped early after a confirmed collapse
+            st = json.loads((d / "state.json").read_text())
+            return st["round"] >= need or bool(st.get("stopped_early"))
+        partial = [d.name for d in dirs if not done(d)]
         if partial:
             print(f"{k}: skipping incomplete seeds (< {need} rounds): {', '.join(partial)}")
         dirs = [d for d in dirs if d.name not in partial]
@@ -107,7 +110,7 @@ def main(a):
 
     # ---------------- tables
     cols = ["rank", "system", "Exploration Score", "SE", "leave_one_run_out_min", "leave_one_run_out_max", "raw_score_no_health_check",
-            "broken_interval_rate", "judge_repetition_rate", "runs", "within_drift_late", "cross_run_late", "vendi_late",
+            "broken_interval_rate", "judge_repetition_rate", "runs", "alive_rounds_mean", "within_drift_late", "cross_run_late", "vendi_late",
             "novelty_late", "vendi_change", "vocab_final", "vocab_expected",
             "near_dup_rate", "words_per_turn", "clip_fraction", "empty_fraction", "refusal_fraction",
             "thinking_tok_per_run", "cost_usd_per_run"]
@@ -118,7 +121,7 @@ def main(a):
         m = results[k]
         rows.append([i if k in ranked else f"unranked ({m['n_runs']} seed)", m["label"],
                      round(m["exploration_score"], 2) if k in ranked else f"{m['exploration_score_provisional']:.2f} (provisional, no cross-run term)", round(m["exploration_score_se"], 2), loo(m, min), loo(m, max), round(m["exploration_score_raw"], 2) if k in ranked else f"{m['exploration_score_provisional_raw']:.2f} (provisional)",
-                     round(m["broken_rate"][0], 3), round(m["judge_repetition_rate"][0], 3), m["n_runs"],
+                     round(m["broken_rate"][0], 3), round(m["judge_repetition_rate"][0], 3), m["n_runs"], g(m, "alive_rounds", 1),
                      round(m["drift_late"][0], 4), round(m["cross_late_raw"], 4), round(m["vendi_late"][0], 4),
                      round(m["novelty_late"][0], 4), round(m["vendi_delta"][0], 4),
                      int(m["lexical_final"][0]), int(m["lexical_expected_final"][0]), round(m["near_duplicate_rate"][0], 3),

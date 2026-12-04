@@ -163,6 +163,10 @@ class MockBackend:
     async def complete(self, spec, system, messages, *, json_schema=None, max_tokens=None) -> Completion:
         self.calls += 1
         await asyncio.sleep(0)
+        if json_schema and "closure_loop" in json_schema.get("properties", {}):  # mock health-check judge
+            out = {"repetition_loop": False, "safety_or_refusal_loop": False, "meta_breakdown": False,
+                   "incoherent": False, "closure_loop": self.calls > 40, "note": "mock"}
+            return Completion(json.dumps(out), "", "end_turn", 500, 30, 0, 0.0)
         if json_schema:
             out = {"action_name": "Talk", "is_interaction": self.rng.random() < 0.7, "valence": "positive",
                    "description": "Talks.", "group_invitation": self.rng.random() < 0.15,

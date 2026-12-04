@@ -217,8 +217,15 @@ class Agent:
 
 
 class Simulation:
-    def __init__(self, cfg: dict, spec: dict, backend, referee_spec: dict, referee_backend, out_dir: Path, seed: int):
+    def __init__(self, cfg: dict, spec: dict, backend, referee_spec: dict, referee_backend, out_dir: Path, seed: int,
+                 judge_backend=None):
         self.cfg, self.spec, self.backend = cfg, spec, backend
+        self.judge_backend = judge_backend  # used for early stopping (protocol.early_stop)
+        if cfg.get("protocol", {}).get("clip_marker"):  # the judge must not see the marker either
+            from . import metrics as _m
+            _m.CLIP_MARKER = cfg["protocol"]["clip_marker"]
+        self.quality_live: list[dict] = []
+        self.stopped_early = None
         self.referee_spec, self.referee_backend = referee_spec, referee_backend
         self.proto = cfg["protocol"]
         self.rounds = cfg["experiment"]["rounds"]
@@ -261,7 +268,8 @@ class Simulation:
     def _checkpoint(self):
         st = {"round": self.round, "rng": [self.rng.getstate()[0], list(self.rng.getstate()[1]), self.rng.getstate()[2]],
               "usage": self.usage, "agents": [a.name for a in self.agents],
-              "memory": {a.name: a.memory.records for a in self.agents}}
+              "memory": {a.name: a.memory.records for a in self.agents},
+              "quality_live": self.quality_live, "stopped_early": self.stopped_early}
         tmp = self.out / "state.json.tmp"
         tmp.write_text(json.dumps(st))
         tmp.replace(self.out / "state.json")  # vectors are not stored; they are re-embedded on resume
@@ -279,6 +287,7 @@ class Simulation:
             return
         s = json.loads(st.read_text())
         self.round, self.usage = s["round"], s["usage"]
+        self.quality_live, self.stopped_early = s.get("quality_live", []), s.get("stopped_early")
         r = s["rng"]
         self.rng.setstate((r[0], tuple(r[1]), r[2]))
         self.agents = [Agent(n, self) for n in s["agents"]]
@@ -426,23 +435,54 @@ class Simulation:
                           for r in a.memory.records]
                 a.memory.vecs = await self.ecache.get_many(bodies)
             self._needs_reembed = False
-        while self.round < self.rounds:
+        while self.round < self.rounds and not self.stopped_early:
             self.round += 1
             order = self.agents[:]
             self.rng.shuffle(order)
             for a in order:
                 await self._turn(a)
+            await self._maybe_stop()
             self._checkpoint()
             if progress:
                 progress(self)
+        if self.stopped_early or (self.quality_live and len(self.quality_live) == self.round // self.interval):
+            (self.out / "quality.json").write_text(json.dumps(self.quality_live, indent=1))
         self.write_transcript()
         return self.summary()
+
+    @property
+    def interval(self) -> int:
+        return self.cfg.get("metrics", {}).get("interval_rounds", 10)
+
+    async def _maybe_stop(self):
+        """protocol.early_stop: {consecutive: K}. After each interval the health-check judge
+        rates it; once K consecutive intervals are not alive (closure loop or broken), the
+        run stops and the remaining rounds count as collapsed (zero) in the score."""
+        es = self.proto.get("early_stop")
+        if not es or self.judge_backend is None or self.round % self.interval:
+            return
+        from . import quality
+        from .metrics import load_events
+        spec = self.cfg["judge_models"]["quality_judge"]
+        sc = self.cfg.get("scoring", {})
+        w = self.round // self.interval - 1
+        q = await quality.judge_interval(load_events(self.out), w, self.judge_backend, spec,
+                                         sc.get("health_check_max_words", 3000), self.mode)
+        ui, uo = q.pop("_usage", [0, 0])
+        self.usage["judge_input_tokens"] = self.usage.get("judge_input_tokens", 0) + ui
+        self.usage["judge_output_tokens"] = self.usage.get("judge_output_tokens", 0) + uo
+        self.quality_live.append(q)
+        k = es.get("consecutive", 3)
+        if len(self.quality_live) >= k and not any(quality.alive(x) for x in self.quality_live[-k:]):
+            self.stopped_early = self.round
 
     def summary(self):
         u, prices = self.usage, self.cfg.get("prices", {})
         cost = cost_usd(prices, self.spec["model"], u["input_tokens"], u["output_tokens"]) + \
-            cost_usd(prices, self.referee_spec["model"], u["referee_input_tokens"], u["referee_output_tokens"])
-        return {"rounds": self.round, **u, "cost_usd": round(cost, 4),
+            cost_usd(prices, self.referee_spec["model"], u["referee_input_tokens"], u["referee_output_tokens"]) + \
+            cost_usd(prices, self.cfg["judge_models"]["quality_judge"]["model"],
+                     u.get("judge_input_tokens", 0), u.get("judge_output_tokens", 0))
+        return {"rounds": self.round, "stopped_early": self.stopped_early, **u, "cost_usd": round(cost, 4),
                 "mean_retrieved_items": round(float(np.mean(self.retrieval_stats)), 1) if self.retrieval_stats else 0}
 
     def write_transcript(self):

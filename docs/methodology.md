@@ -148,7 +148,7 @@ caused by that framing. `config_open.yaml` sets `protocol.mode: open_conversatio
 The full prompt seen by participant B in round 5, with excerpts shortened:
 
 ```
-Below is an open conversation between 3 participants, you are one of them. For identifying your messages, they are marked as B.
+Below is an open conversation between 3 participants, you are one of them. For identifying your messages, they are marked as B. The conversation has no set topic, goal or end, and nothing from outside will be added to it.
 
 Earlier excerpts from the conversation:
 K: ...
@@ -183,6 +183,15 @@ Differences from the reference protocol beyond the prompt:
   language models or policy as a subject is ordinary conversation; only talk about the
   conversation's own mechanics (rounds, labels, the prompt, whether to stop) counts as
   meta breakdown.
+
+- **Collapse counts as collapse, and runs stop at it.** The judge rubric has a
+  `closure_loop` flag: participants mostly say the conversation is finished, decline to
+  add anything, or wait for input from outside. With `protocol.early_stop: {consecutive: 3}`
+  the judge rates each 10-round interval during the run; after 3 collapsed or broken
+  intervals in a row the run stops. It counts as complete, and its remaining intervals
+  count as collapsed (zero drift, novelty, Vendi and cross-run distance). Each run
+  reports `alive_rounds`: the first round of that 3-interval streak (or the full
+  length if it never happens). Live judge calls count toward the run's cost.
 
 **Pilot (3 Dec 2026, superseded).** Haiku 5.5 at effort low, 3 seeds × 200 rounds,
 $2.11, still with the 200-token clip and the reference rubric (`results_open_clip200/`, not in this repository).

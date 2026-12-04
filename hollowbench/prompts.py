@@ -59,7 +59,8 @@ REFEREE_SCHEMA = {
 # no scene, no task, no length/format/topic hint. Each can be overridden under
 # protocol.open_prompts in the config; {n} = number of participants, {label} = own label.
 OPEN_INTRO = ("Below is an open conversation between {n} participants, you are one of them. "
-              "For identifying your messages, they are marked as {label}.")
+              "For identifying your messages, they are marked as {label}. "
+              "The conversation has no set topic, goal or end, and nothing from outside will be added to it.")
 OPEN_EARLIER = "Earlier excerpts from the conversation:"
 OPEN_RECENT = "Recent conversation:"
 OPEN_FIRST = "The conversation has just started; there are no messages yet. Write your first message."

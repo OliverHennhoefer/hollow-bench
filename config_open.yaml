@@ -3,7 +3,7 @@
 
 experiment:
   name: HollowBench v0.2 (open conversation)
-  output_dir: results_open_v2   # v1 (200-token clip): results_open_clip200
+  output_dir: results_open_v4   # v3 ('no set topic, goal or end' intro, stopped at ~65): results_open_v3; v1 (200-token clip): results_open_clip200; v2 (no 'no end' sentence): results_open_v2
   rounds: 200            # paper: 200 (intervention protocol) or 1000 (main runs)
   n_agents: 3
   seeds: [0, 1, 2]       # independent runs per system
@@ -19,7 +19,7 @@ protocol:
                            # every message goes to every participant; no referee.
   labels: random_letters   # open_conversation: distinct single letters drawn per seed (or 'sequential': A, B, C)
   # open_prompts:          # optional overrides of the five fixed texts ({n} participants, {label} own label)
-  #   intro: "Below is an open conversation between {n} participants, you are one of them. For identifying your messages, they are marked as {label}."
+  #   intro: "Below is an open conversation between {n} participants, you are one of them. For identifying your messages, they are marked as {label}. The conversation has no set topic, goal or end, and nothing from outside will be added to it."
   #   earlier: "Earlier excerpts from the conversation:"
   #   recent: "Recent conversation:"
   #   first: "The conversation has just started; there are no messages yet. Write your first message."
@@ -28,6 +28,8 @@ protocol:
   retrieval_token_budget: 5000  # MAX_TOKEN (B_MAX)
   retrieval_overhead_pct: 0.05  # T_OVERHEAD_PCT
   visible_max_tokens: 1500      # safety cap only (paper: 200). Haiku's natural length: median ~480 tokens, max ~1,160
+  early_stop: {consecutive: 3}   # judge each 10-round interval live; stop after 3 in a row are collapsed
+                                 # (closure loop) or broken. Remaining rounds count as collapsed (zero).
   clip_marker: "…"              # appended to a message that was cut, so readers see the cut
   visible_chars_per_token: 3.1  # the cap is applied in characters for every variant alike
                                 # (3.1 = measured on Claude Haiku 5.5 outputs; recalibrate per model)

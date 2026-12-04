@@ -43,7 +43,7 @@ pip install -r requirements.txt            # plus the BGE embedder and Brown cor
 cp .env.example .env                       # HB_TEST_API_KEY, HB_JUDGE_API_KEY
 python run_bench.py --mock --rounds 3 --out /tmp/hb_mock   # offline smoke test, no API calls
 python run_bench.py && python judge_quality.py && python make_leaderboard.py   # reference protocol
-# benchmark protocol: add --config config_open.yaml (and --results results_open_v2), see AGENTS.md
+# benchmark protocol: add --config config_open.yaml (and --results results_open_v4), see AGENTS.md
 ```
 
 Everything is set in the config files. To add a model, add a variant there and

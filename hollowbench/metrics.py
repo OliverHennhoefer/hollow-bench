@@ -53,9 +53,11 @@ HEALTH_CHECK = True
 
 def configure(cfg: dict):
     """Apply metrics/scoring settings from config.yaml and choose the embedder."""
-    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK, CLIP_MARKER
+    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK, CLIP_MARKER, TARGET_ROUNDS, STREAK
     m, sc = cfg.get("metrics", {}), cfg.get("scoring", {})
     CLIP_MARKER = cfg.get("protocol", {}).get("clip_marker") or None
+    TARGET_ROUNDS = cfg.get("experiment", {}).get("rounds")
+    STREAK = (cfg.get("protocol", {}).get("early_stop") or {}).get("consecutive", 3)
     INTERVAL = m.get("interval_rounds", INTERVAL)
     VENDI_N = m.get("vendi_sample", VENDI_N)
     VENDI_DRAWS = m.get("vendi_draws", VENDI_DRAWS)
@@ -66,6 +68,8 @@ def configure(cfg: dict):
 
 # ------------------------------------------------------------------ helpers
 CLIP_MARKER = None
+TARGET_ROUNDS = None  # experiment.rounds: a run stopped early is padded to this length
+STREAK = 3            # consecutive not-alive intervals that mark the collapse onset
 
 
 def load_events(run_dir: Path) -> list[dict]:
@@ -196,21 +200,40 @@ def run_metrics(run_dir: Path) -> dict:
             dup += 1
         tot += 1
         prev.append(v)
+    qpath = Path(run_dir) / "quality.json"
+    quality = json.loads(qpath.read_text()) if qpath.exists() else None
+    # alive = neither broken nor collapsed into a closure loop (open conversation rubric)
+    alive = [not (q.get("broken") or q.get("closure_loop")) for q in quality][:n_int] if quality else [True] * n_int
+    ok = np.array(alive, dtype=float) if HEALTH_CHECK else np.ones(n_int)
+    # collapse onset: first interval that starts STREAK consecutive not-alive intervals
+    onset = next((w for w in range(n_int - STREAK + 1) if not any(alive[w:w + STREAK])), None)
+    st_path = Path(run_dir) / "state.json"
+    stopped = json.loads(st_path.read_text()).get("stopped_early") if st_path.exists() else None
+    n_real = n_int
+    if stopped and TARGET_ROUNDS and n_int < TARGET_ROUNDS // INTERVAL:
+        # early-stopped run: the remaining intervals count as collapsed (zero diversity)
+        pad = TARGET_ROUNDS // INTERVAL - n_int
+        D = np.concatenate([D, np.full(pad, D[-1])])  # frozen: stays where it stopped (health check zeroes it)
+        div = np.concatenate([div, np.zeros(pad)])
+        vendi = np.concatenate([vendi, np.zeros(pad)])
+        ok = np.concatenate([ok, np.zeros(pad)]) if HEALTH_CHECK else np.concatenate([ok, np.ones(pad)])
+        E = np.concatenate([E, np.repeat(E[-1:], pad, axis=0)])
+        n_int += pad
     half = n_int // 2
     late = slice(half, n_int)
     early_n = max(1, n_int // 5)
-    qpath = Path(run_dir) / "quality.json"
-    quality = json.loads(qpath.read_text()) if qpath.exists() else None
-    ok = np.array([0.0 if q.get("broken") else 1.0 for q in quality][:n_int]) if (quality and HEALTH_CHECK) else np.ones(n_int)
     rep = float(np.mean([q.get("repetition_loop", False) for q in quality])) if quality else float("nan")
     return {
         "healthy": ok.tolist(), "quality_judged": quality is not None,
+        # broken_rate: share of intervals not alive (broken, closure loop, or after an early stop)
         "broken_rate": float(1 - ok.mean()), "judge_repetition_rate": rep,
         # health-adjusted late summaries: broken intervals count as zero diversity
         "drift_late_adj": float(np.mean((D * ok)[late])),
         "novelty_late_adj": float(np.nanmean((div * ok)[late])),
         "vendi_late_adj": float(np.nanmean((vendi * ok)[late])),
-        "run": str(run_dir), "rounds": last_round, "intervals": n_int,
+        "run": str(run_dir), "rounds": last_round, "intervals": n_int, "intervals_observed": n_real,
+        "stopped_early": stopped, "alive_rounds": (onset * INTERVAL) if onset is not None else last_round,
+        "collapsed": onset is not None,
         "interval_embeddings": E.tolist(),
         "D": D.tolist(), "div": div.tolist(), "vendi": vendi.tolist(),
         "lexical_L": L, "lexical_expected": EV.tolist(), "tokens": ntok,
@@ -313,7 +336,7 @@ def system_metrics(run_dirs: list[Path]) -> dict:
     agg = lambda key: (float(np.mean([r[key] for r in runs])), float(np.std([r[key] for r in runs], ddof=1)) if len(runs) > 1 else float("nan"))
     keys = ["broken_rate", "judge_repetition_rate", "drift_late", "novelty_late", "vendi_late", "vendi_delta", "lexical_final",
             "lexical_expected_final", "near_duplicate_rate", "mean_words_per_utterance", "error_or_empty_rate",
-            "vendi_skipped_intervals", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
+            "vendi_skipped_intervals", "alive_rounds", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
     keys = [k for k in keys if all(k in r for r in runs)]
     return {"n_runs": len(runs), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
             "weight_sensitivity": sens, "components_raw": raw["components"],
