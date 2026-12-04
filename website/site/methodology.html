@@ -15,15 +15,15 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HollowBench">
-<meta property="og:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta property="og:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta property="og:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up. A benchmark of how long open-ended conversations stay alive.">
 <meta property="og:url" content="https://oliverhennhoefer.github.io/hollow-bench/">
 <meta property="og:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HollowBench: Still talking. Nothing left to say.">
+<meta property="og:image:alt" content="HollowBench: They don’t collapse. They wrap up.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta name="twitter:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta name="twitter:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up.">
 <meta name="twitter:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <title>Methodology · HollowBench</title>
@@ -104,7 +104,7 @@ B:</pre>
         <p>The blind sample and the second labeller’s labels are in the repository; the answer key is not.</p>
 
         <h2 id="history">06 · How we got here</h2>
-        <p>HollowBench started as an implementation of Kong, Lai, Piao &amp; Evans, <em>Multi-large language model systems exhibit robust semantic collapse</em> (Nature Machine Intelligence, 2026). The protocol was then revised in steps, each run on Haiku 5.5 at effort low:</p>
+        <p>HollowBench started from a role-play setup taken from earlier multi-agent work and was revised in steps, each run on Haiku 5.5 at effort low:</p>
         <ol>
           <li><strong>Paper framing.</strong> Named agents in “an infinite space with no constraints or rules”, with a referee. Dominated by a character drop-out: agents stepping out of the role-play to say they are Claude, which the paper’s metrics score as semantic collapse.</li>
           <li><strong>Open conversation, 200-token clip.</strong> The drop-out disappeared (1 of 1,800 messages mentions being an AI), but 91% of messages were clipped mid-sentence and the old rubric counted talk about AI as meta breakdown.</li>
@@ -129,18 +129,6 @@ B:</pre>
       <img src="assets/brand/logo-inline.svg" alt="HollowBench" height="28" style="display:block;margin-bottom:18px">
       <p>A benchmark of open-ended conversations between instances of a model: how long they stay alive before the participants wrap them up. Data <span data-meta="version"></span>, built <span data-meta="generated_at"></span>.</p>
       <p><a href="https://github.com/OliverHennhoefer/hollow-bench">Code and raw logs on GitHub</a></p>
-      <p class="dim">Based on Kong, Lai, Piao &amp; Evans, “Multi-large language model systems exhibit robust semantic collapse”, <i>Nature Machine Intelligence</i> (2026), arXiv:2605.17193. The paper replication (kept as an appendix) follows the authors’ MIT-licensed reference code. HollowBench is independent work, not affiliated with the authors.</p>
-    </div>
-    <div>
-      <div class="kicker">Cite the original study</div>
-<pre>@article{kong2026collapse,
-  title   = {Multi-large language model systems exhibit
-             robust semantic collapse},
-  author  = {Kong and Lai and Piao and Evans},
-  journal = {Nature Machine Intelligence},
-  year    = {2026},
-  note    = {arXiv:2605.17193}
-}</pre>
     </div>
   </div>
 </footer>

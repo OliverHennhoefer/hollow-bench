@@ -344,6 +344,7 @@ def main(a):
                     for t in turns:
                         t["label"] = lab_by_round.get(t["round"])
                     featured_pick = {"system": k, "label": m.get("label", k), "seed": seed, "echo": echo, "rounds": last,
+                                     "sub": per_run[-1].get("sub"),
                                      "alive_rounds": r.get("alive_rounds"), "turns": turns}
                 snap = {"system": k, "label": m.get("label", k), "seed": seed, "snapshots": snapshots(rdir, interval, n_int, events)}
                 (site_data / "runs" / f"{k}__seed{seed}.json").write_text(json.dumps(clean(snap), ensure_ascii=False))

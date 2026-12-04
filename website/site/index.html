@@ -15,18 +15,18 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HollowBench">
-<meta property="og:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta property="og:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta property="og:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up. A benchmark of how long open-ended conversations stay alive.">
 <meta property="og:url" content="https://oliverhennhoefer.github.io/hollow-bench/">
 <meta property="og:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HollowBench: Still talking. Nothing left to say.">
+<meta property="og:image:alt" content="HollowBench: They don’t collapse. They wrap up.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HollowBench · Still talking. Nothing left to say.">
+<meta name="twitter:title" content="HollowBench · They don’t collapse. They wrap up.">
 <meta name="twitter:description" content="Left alone together, assistant models don’t drift into semantic collapse. They wrap up.">
 <meta name="twitter:image" content="https://oliverhennhoefer.github.io/hollow-bench/og-image.png">
-<title>HollowBench · Still talking. Nothing left to say.</title>
+<title>HollowBench · They don’t collapse. They wrap up.</title>
 <meta name="description" content="HollowBench puts several instances of a model into a conversation with no topic, goal or end, and measures how long it stays alive before the participants wrap it up.">
 </head>
 <body>
@@ -52,8 +52,8 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="fade">
-        <h1 class="hero-title"><span class="solid">Still talking.</span><br><span class="hollow">Nothing left to say.</span></h1>
-        <p class="lede">Three instances of a model share a conversation with no topic, goal or end. HollowBench measures how long it stays alive and how much ground it covers. Left alone together, assistant models don’t drift into semantic collapse. They wrap up: they agree the conversation has reached a natural close, thank each other, and keep saying so. More thinking delays that point; it does not remove it.</p>
+        <h1 class="hero-title"><span class="solid">They don’t collapse.</span><br><span class="hollow">They wrap up.</span></h1>
+        <p class="lede">Put three instances of an assistant model in a conversation with no topic, goal or end. They don’t drift into semantic collapse: they agree the conversation has reached a natural close, thank each other, and keep saying so. HollowBench measures how long the conversation stays alive before that, and how much ground it covers. More thinking delays the wrap-up; it does not remove it.</p>
         <p class="runline" aria-label="Run summary"><span><b data-meta="n_systems">–</b> systems</span><span><b data-meta="n_runs">–</b> runs</span><span>up to <b data-meta="rounds">–</b> rounds</span><span><b data-meta="n_agents">–</b> agents per run</span></p>
       </div>
       <div>
@@ -61,14 +61,14 @@
         <div class="specimen-head"><span>Specimen · <span id="spec-run">–</span></span><span id="spec-round">round –</span></div>
         <div class="specimen-body">
           <div class="echo-meter">
-            <div class="lbl">Echo</div>
-            <div class="big num" id="spec-echo">–</div>
-            <div class="lbl" style="text-transform:none;letter-spacing:0;line-height:1.4">of this turn’s words repeat a phrase already said in the run</div>
+            <div class="lbl">Judge</div>
+            <div class="verdict" id="spec-label">–</div>
+            <div class="lbl" style="text-transform:none;letter-spacing:0;line-height:1.4" id="spec-state"></div>
             <div class="who" id="spec-who"></div>
           </div>
           <div class="specimen-text" id="spec-text" aria-live="polite"></div>
         </div>
-        <div class="spark"><span>echo per 10 rounds · real turns · illustrative, not scored</span><svg id="spec-spark" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"></svg><span id="spec-spark-end"></span></div>
+        <div class="spark"><span>substantive share per 10 rounds · dashed: alive threshold</span><svg id="spec-spark" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"></svg><span id="spec-spark-end"></span></div>
         <div class="scrub" id="spec-scrub" role="group" aria-label="Choose a round"></div>
       </figure>
       <p id="spec-cap" class="dim" style="font-size:11.5px;margin:12px 0 0;display:flex;gap:6px 18px;flex-wrap:wrap">
@@ -86,10 +86,9 @@
       </div>
       <div class="table-wrap"><table class="lb" id="lb"></table></div>
       <div class="legend-row">
-        <span class="ring-key"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="#1d1d1f" stroke-opacity=".5"/><circle cx="9" cy="9" r="3.2" fill="#1d1d1f"/></svg> shell: filled area = share of the 200-round horizon alive</span>
-        <span>bar: alive rounds (restricted mean); ticks every 25 rounds</span>
-        <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#1d1d1f"/></svg> one seed, wrapped up</span>
-        <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#fff" stroke="#1d1d1f"/></svg> one seed, stopped while still alive (censored, “+”)</span>
+        <span>bar: alive rounds (restricted mean), 0–100 rounds, guides every 25</span>
+        <span><svg width="6" height="14"><rect x="2" y="0" width="2" height="14" rx="1" fill="#1d1d1f"/></svg> one seed, wrapped up</span>
+        <span><svg width="6" height="14"><rect x="1.5" y="0.5" width="3" height="13" rx="1" fill="#fff" stroke="#1d1d1f"/></svg> one seed, stopped while still alive (censored)</span>
         <span>Wrapped up: seeds that ended in a closing loop · $ and thinking tokens per seed</span>
       </div>
     </div>
@@ -98,7 +97,7 @@
   <section class="section" id="matrix">
     <div class="wrap">
       <div class="section-head">
-        <div><h2>The collapse field</h2><p>Every 10-round interval of every run, drawn as a shell. The filled core grows with the share of substantive messages; red rings are intervals that are no longer alive. Rows end where the run stopped. Select one to read what the participants were saying, with the judge’s labels.</p></div>
+        <div><h2>Where each conversation ends</h2><p>Every 10-round interval of every run, drawn as a shell. The filled core grows with the share of substantive messages; red rings are intervals that are no longer alive. Rows end where the run stopped. Select one to read what the participants were saying, with the judge’s labels.</p></div>
       </div>
       <div class="controls">
         <span class="ctl-label">Metric</span>
@@ -122,7 +121,7 @@
   <section class="section" id="trajectories">
     <div class="wrap">
       <div class="section-head">
-        <div><h2>Trajectories</h2><p>Per 10-round interval. Substantive share counts a stopped run as 0 after its wrap-up; the semantic metrics cover only the rounds a run was observed. Lines are the mean over runs, shaded bands the range across runs. Hover for values.</p></div>
+        <div><h2>Trajectories</h2><p>Per 10-round interval. Substantive share counts a stopped run as 0 after its wrap-up; the embedding metrics (drift, Vendi, novelty) cover only the rounds a run was observed. Lines are the mean over runs, shaded bands the range across runs. Hover for values.</p></div>
       </div>
       <div class="controls" id="series-toggles" aria-label="Systems shown"></div>
       <div class="charts" id="charts"></div>
@@ -144,18 +143,6 @@
       <img src="assets/brand/logo-inline.svg" alt="HollowBench" height="28" style="display:block;margin-bottom:18px">
       <p>A benchmark of open-ended conversations between instances of a model: how long they stay alive before the participants wrap them up. Data <span data-meta="version"></span>, built <span data-meta="generated_at"></span>.</p>
       <p><a href="https://github.com/OliverHennhoefer/hollow-bench">Code and raw logs on GitHub</a></p>
-      <p class="dim">Based on Kong, Lai, Piao &amp; Evans, “Multi-large language model systems exhibit robust semantic collapse”, <i>Nature Machine Intelligence</i> (2026), arXiv:2605.17193. The paper replication (kept as an appendix) follows the authors’ MIT-licensed reference code. HollowBench is independent work, not affiliated with the authors.</p>
-    </div>
-    <div>
-      <div class="kicker">Cite the original study</div>
-<pre>@article{kong2026collapse,
-  title   = {Multi-large language model systems exhibit
-             robust semantic collapse},
-  author  = {Kong and Lai and Piao and Evans},
-  journal = {Nature Machine Intelligence},
-  year    = {2026},
-  note    = {arXiv:2605.17193}
-}</pre>
     </div>
   </div>
 </footer>

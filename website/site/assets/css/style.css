@@ -265,7 +265,6 @@ footer pre { font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap;
 .legend-hollow .s.e { color: transparent; -webkit-text-stroke: .7px rgba(29,29,31,.7); }
 @media (max-width: 640px) { .specimen-body { grid-template-columns: 1fr; } .echo-meter { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; align-items: baseline; gap: 14px; flex-wrap: wrap; } .echo-meter .big { font-size: 52px; } .echo-meter .who { margin-top: 0; } .specimen-text { font-size: 17px; } .scrub button { font-size: 9.5px; } }
 
-.lb .shell { width: 34px; padding-right: 0; }
 .ring-key { display: inline-flex; align-items: center; gap: 8px; }
 .matrix .cell { cursor: pointer; outline: none; }
 .matrix .cell:hover .ring, .matrix .cell:focus-visible .ring, .matrix .cell.sel .ring { stroke-opacity: 1; stroke-width: 1.6; }
@@ -490,5 +489,11 @@ footer pre { font-family: var(--mono); }
 .specimen-head > span:last-child { white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
 
 /* open-protocol leaderboard */
-.lb td.alive .seeds { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); margin-top: 5px; }
 .lb th.bar-h { text-align: left; text-transform: none; letter-spacing: 0; }
+
+/* hero specimen: judge verdict instead of an echo percentage */
+.echo-meter .verdict { margin: 2px 0 4px; }
+.echo-meter .verdict .tag { font-size: 13px; padding: 4px 10px; }
+.echo-meter .verdict .tag { font-size: 11px; padding: 3px 8px; max-width: 100%; display: inline-block; }
+@media (max-width: 640px) { .specimen-body { grid-template-columns: 1fr; } .echo-meter .lbl#spec-state { flex-basis: 100%; } }
+@media (min-width: 641px) { .specimen-body { grid-template-columns: 128px minmax(0, 1fr); } }
