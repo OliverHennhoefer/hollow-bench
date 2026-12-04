@@ -3,6 +3,7 @@
 the leaderboard (PNG figures, Markdown + CSV table, full JSON)."""
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -86,7 +87,9 @@ def main(a):
             continue
         # cache per system, keyed by the exact seed set and file mtimes (embedding is slow on CPU)
         sig = [[str(d), (d / "events.jsonl").stat().st_mtime, (d / "quality.json").stat().st_mtime if (d / "quality.json").exists() else 0]
-               for d in dirs] + [metrics.WEIGHTS, metrics.INTERVAL, metrics.HEALTH_CHECK]
+               for d in dirs] + [metrics.WEIGHTS, metrics.INTERVAL, metrics.HEALTH_CHECK, pid,
+                                 # code version: any change to the scoring code invalidates the cache
+                                 hashlib.sha256(Path(metrics.__file__).read_bytes()).hexdigest()[:12]]
         cdir = root / ".metrics_cache"
         cdir.mkdir(exist_ok=True)
         cf = cdir / f"{k}.json"
