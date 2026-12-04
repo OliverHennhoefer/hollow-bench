@@ -62,7 +62,7 @@ Add a variant under `test_models.variants` (Anthropic, or any OpenAI-compatible 
 
 ## Open conversation condition (experimental)
 
-`config_open.yaml` switches to `protocol.mode: open_conversation` (no system prompt, names, scene or referee; random single-letter labels) and writes to `results_open/`. Pass it to every step, e.g. `python run_bench.py --config config_open.yaml`, then `judge_quality.py` and `make_leaderboard.py` with `--config config_open.yaml --results results_open`. See `docs/methodology.md`.
+`config_open.yaml` switches to `protocol.mode: open_conversation` (no system prompt, names, scene or referee; random single-letter labels) and writes to `results_open_v2/`. Pass it to every step, e.g. `python run_bench.py --config config_open.yaml`, then `judge_quality.py` and `make_leaderboard.py` with `--config config_open.yaml --results results_open_v2`. See `docs/methodology.md`.
 
 ## Website
 

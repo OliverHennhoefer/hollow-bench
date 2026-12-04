@@ -293,6 +293,18 @@ class Simulation:
                 p.write_text("".join(k + "\n" for k in keep), encoding="utf8")
 
     # ---------------------------------------------------------- calls
+    @staticmethod
+    def _strip_own_label(label: str, text: str) -> str:
+        """The transcript already prefixes each message with its author's label, so a
+        message that itself starts with "B:" would show up as "B: B: ...". Remove any
+        leading copies of the speaker's own label (formatting only; content untouched)."""
+        pat = re.compile(rf"^\s*\**{re.escape(label)}\s*\**\s*[:\-\u2013\u2014]\s*\**\s*")
+        while True:
+            new = pat.sub("", text, count=1)
+            if new == text or not new.strip():
+                return text
+            text = new
+
     async def agent_call(self, purpose: str, agent: str, system: str, messages: list[dict]) -> tuple[str, str]:
         vis = self.proto["visible_max_tokens"]
         thinking = self.spec.get("thinking") != "disabled"
@@ -300,8 +312,13 @@ class Simulation:
         spec = {**self.spec, "temperature": self.proto.get("temperature")}
         c = await self.backend.complete(spec, system, messages, max_tokens=max_tokens)
         text = c.text.strip()
+        if self.mode == "open_conversation":
+            text = self._strip_own_label(agent, text)
         # identical visible-length cap for every variant, calibrated to the tested model's tokenizer
         clipped = truncate_tokens(text, vis, self.proto.get("visible_chars_per_token", 3.1))
+        marker = self.proto.get("clip_marker")  # e.g. "…": shows readers that a message was cut
+        if marker and clipped and (clipped != text or c.stop_reason == "max_tokens"):
+            clipped = clipped.rstrip() + " " + marker
         self.usage["calls"] += 1
         self.usage["errors"] += c.stop_reason == "error"
         self.usage["refusals"] = self.usage.get("refusals", 0) + (c.stop_reason == "refusal")

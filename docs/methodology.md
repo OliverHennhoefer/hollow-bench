@@ -143,6 +143,13 @@ X: ...
 Write your next message.
 ```
 
+In this mode `visible_max_tokens` is only a safety cap (1,500 tokens; Haiku 5.5's
+natural length has a median of about 480), and a cut message ends with
+`protocol.clip_marker` ("…") so readers see the cut. The health-check judge
+uses a separate rubric here: discussing AI as a subject is not a meta
+breakdown, and a "…" cut is not incoherence. The judge sees up to
+`scoring.health_check_max_words` words per interval.
+
 The five texts can be overridden under `protocol.open_prompts`. Number of participants,
 rounds, seeds, memory window, retrieval budget, temperature and the visible-length cap
 (in characters, so it does not depend on any tokenizer) are all set in the config.

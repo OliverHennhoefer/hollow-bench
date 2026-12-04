@@ -19,7 +19,8 @@ async def main(a):
         R = cfg["experiment"]["rounds"]
         runs = [r for r in runs if not (r / "quality.json").exists()
                 and json.loads((r / "state.json").read_text())["round"] >= R]
-    res = await asyncio.gather(*(judge_run(r, be, spec) for r in runs))
+    res = await asyncio.gather(*(judge_run(r, be, spec, max_words=cfg["scoring"].get("health_check_max_words", 3000),
+                                            mode=cfg["protocol"].get("mode", "paper")) for r in runs))
     for r, q in zip(runs, res):
         print(r.parent.name, r.name, "broken:", "".join("x" if i["broken"] else "." for i in q),
               " repetition:", "".join("r" if i["repetition_loop"] else "." for i in q))
