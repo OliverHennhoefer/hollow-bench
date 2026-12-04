@@ -1,6 +1,11 @@
-# HollowBench v0.2 results
+# HollowBench v0.2 reference results
 
-## Main run (3 Dec 2026)
+These results use the **reference protocol** (paper replication, `config.yaml`). They
+show what the paper's setup measures and are kept for comparison with the paper. The
+benchmark protocol is the open conversation ([methodology](methodology.md#benchmark-protocol-open-conversation));
+its results are pending.
+
+## Reference run (3 Dec 2026)
 
 Claude Haiku 5.5 at four thinking settings, 3 agents × 200 rounds × 3 seeds
 each. 35,900 test-model calls, 0 API errors, $23.03 for the simulations

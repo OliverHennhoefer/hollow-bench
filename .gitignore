@@ -39,3 +39,6 @@ nohup.out
 # Resume scratch files
 memvec_*.npz
 results*/.metrics_cache/
+
+# Blind human labels for the judge check (published after labelling; never the answer key)
+judge_validation/

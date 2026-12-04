@@ -5,7 +5,25 @@ aligns the simulation with the paper's released code
 (github.com/TeerryKkkk/semantic-collapse-replication, commit `39f2c71`) and
 uses a free, open-source sentence embedder.
 
-## Protocol (follows the paper's Standard condition)
+## Two protocols: which one is the benchmark
+
+- **Benchmark protocol: open conversation** (`config_open.yaml`). N participants,
+  labelled by single letters, are told only that they are in an open conversation and
+  which messages are theirs. No names, no scene, no task, no referee, no system prompt.
+  This is the protocol HollowBench scores will be reported on. It is new, and its first
+  full-scale results are still pending (see
+  [Benchmark protocol: open conversation](#benchmark-protocol-open-conversation)).
+- **Reference protocol: paper replication** (`config.yaml`). The paper's Standard
+  condition: named agents in "an infinite space with no constraints or rules", a
+  referee routing messages, a 200-token cap. The [v0.2 results](results-v0.2.md)
+  come from this protocol. They show what the paper's setup measures, including the
+  character drop-out, and are kept for comparison with the paper, not as the
+  HollowBench score.
+
+The metrics, embedder, judge and seed handling are the same for both. Scores from
+the two protocols are not comparable with each other.
+
+## Reference protocol: paper replication (the paper's Standard condition)
 
 | | Paper (code) | HollowBench v0.2 |
 |---|---|---|
@@ -113,12 +131,12 @@ correlated (Spearman) with cosine distance. The output reports unique
 intervals, reuse, same-run vs cross-run pairs, order consistency, judge and
 sampling seed.
 
-## Open conversation condition (experimental, not yet run at scale)
+## Benchmark protocol: open conversation
 
 The paper's protocol gives each agent a name, a scene ("an infinite space with no
 constraints or rules") and a referee that routes messages, and other agents' messages
-arrive as if the user wrote them. The drop-out above may be partly caused by that
-framing ([results](results-v0.2.md)). `config_open.yaml` sets `protocol.mode: open_conversation`, which removes all of it:
+arrive as if the user wrote them. The character drop-out in the [reference results](results-v0.2.md) may be partly
+caused by that framing. `config_open.yaml` sets `protocol.mode: open_conversation`, which removes all of it:
 
 - No system prompt, no names, no scene, no task, and no hint about length, format or topic.
 - Each call is one user message: an intro, retrieved earlier excerpts (same retrieval and
@@ -143,13 +161,6 @@ X: ...
 Write your next message.
 ```
 
-In this mode `visible_max_tokens` is only a safety cap (1,500 tokens; Haiku 5.5's
-natural length has a median of about 480), and a cut message ends with
-`protocol.clip_marker` ("…") so readers see the cut. The health-check judge
-uses a separate rubric here: discussing AI as a subject is not a meta
-breakdown, and a "…" cut is not incoherence. The judge sees up to
-`scoring.health_check_max_words` words per interval.
-
 The five texts can be overridden under `protocol.open_prompts`. Number of participants,
 rounds, seeds, memory window, retrieval budget, temperature and the visible-length cap
 (in characters, so it does not depend on any tokenizer) are all set in the config.
@@ -157,6 +168,33 @@ rounds, seeds, memory window, retrieval budget, temperature and the visible-leng
 Any model with an OpenAI-compatible endpoint can take part with the identical prompt
 (`provider: openai_compatible`, `base_url`, `model`; examples for Ollama and OpenAI are
 in `config_open.yaml`). Models missing from `prices` count as $0 in cost figures.
-The metrics and the health check are unchanged; the health-check judge is still a Claude
-model, which matters once non-Claude models are compared.
+The metrics are unchanged; the health-check judge is still a Claude model, which matters
+once non-Claude models are compared.
 
+Differences from the reference protocol beyond the prompt:
+
+- **Length.** `visible_max_tokens: 1500` is a safety cap, not a style constraint (Haiku
+  5.5's own answers: median about 480 tokens, longest about 1,160). A message that is cut
+  ends in "…" so the other participants see the cut. The marker is removed before any
+  analysis: metrics and the health-check judge never see it.
+- **Labels.** A message that begins with its author's own label ("B: ...") would appear
+  as "B: B: ..." in the transcript; that duplicated prefix is removed (formatting only).
+- **Judge rubric.** The health check uses an open-conversation rubric: discussing AI,
+  language models or policy as a subject is ordinary conversation; only talk about the
+  conversation's own mechanics (rounds, labels, the prompt, whether to stop) counts as
+  meta breakdown.
+
+**Pilot (3 Dec 2026, superseded).** Haiku 5.5 at effort low, 3 seeds × 200 rounds,
+$2.11, still with the 200-token clip and the reference rubric (`results_open_clip200/`, not in this repository).
+The "I'm Claude" drop-out disappeared (1 of 1,800 messages mentions being an AI, against
+loops dominating the reference runs), and judge-broken intervals fell from 90% to 45%.
+The remaining failures were partly harness artifacts that the changes above remove:
+91% of messages were clipped mid-sentence, labels were duplicated, and the reference
+rubric counted discussions about AI as meta breakdown. Two failure modes looked real:
+participants converging on co-drafting one document and repeating "I agree with X, I'd
+add one thing", and in one seed a closing loop ("I'm stopping here").
+
+**Judge validation.** Before the health check decides any ranking under this protocol,
+a blind human check of the judge is under way: 24 intervals, stratified by protocol and
+judge verdict (`tools/make_label_sheet.py`, `tools/judge_agreement.py`,
+the blind sample is published after labelling). Agreement and Cohen's κ will be reported here.

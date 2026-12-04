@@ -23,11 +23,18 @@
 
 ---
 
-Three agents share an empty world with no task, for 200 rounds. HollowBench measures whether
+LLM agents talk to each other with no task, for 200 rounds. HollowBench measures whether
 their conversation keeps moving into new territory, or collapses semantically while the
-wording keeps changing. It implements the protocol of Kong, Lai, Piao & Evans,
-*Multi-large language model systems exhibit robust semantic collapse* (Nature Machine
-Intelligence, 2026), as a reproducible harness with a leaderboard.
+wording keeps changing. It builds on Kong, Lai, Piao & Evans, *Multi-large language model
+systems exhibit robust semantic collapse* (Nature Machine Intelligence, 2026).
+
+- **Benchmark protocol: open conversation** ([`config_open.yaml`](config_open.yaml)).
+  Participants, labelled by single letters, are only told they are in an open conversation.
+  There is no system prompt, no names, no scene, no task and no referee. HollowBench scores
+  are reported on this protocol. First full-scale results are pending.
+- **Reference protocol: paper replication** ([`config.yaml`](config.yaml)). This is the
+  paper's Standard condition. The current v0.2 results and leaderboard use it, for
+  comparison with the paper.
 
 ## Quick start
 
@@ -35,17 +42,18 @@ Intelligence, 2026), as a reproducible harness with a leaderboard.
 pip install -r requirements.txt            # plus the BGE embedder and Brown corpus, see AGENTS.md
 cp .env.example .env                       # HB_TEST_API_KEY, HB_JUDGE_API_KEY
 python run_bench.py --mock --rounds 3 --out /tmp/hb_mock   # offline smoke test, no API calls
-python run_bench.py && python judge_quality.py && python make_leaderboard.py
+python run_bench.py && python judge_quality.py && python make_leaderboard.py   # reference protocol
+# benchmark protocol: add --config config_open.yaml (and --results results_open_v2), see AGENTS.md
 ```
 
-Everything is set in [`config.yaml`](config.yaml). To add a model, add a variant there and
+Everything is set in the config files. To add a model, add a variant there and
 run it on seeds 0–2. Setup details, pinned versions and the embedder checksum are in
 [AGENTS.md](AGENTS.md).
 
 ## Docs
 
-- [Methodology](docs/methodology.md): protocol vs. the paper, metrics, score, health check, embedder
-- [Results v0.2](docs/results-v0.2.md): full table, trajectories, breakdown onset, embedder validation, caveats
+- [Methodology](docs/methodology.md): both protocols, metrics, score, health check, embedder
+- [Reference results v0.2](docs/results-v0.2.md): paper-replication protocol, full table, trajectories, breakdown onset, embedder validation, caveats
 - [Repository layout](docs/layout.md): what every file and result folder contains
 - [AGENTS.md](AGENTS.md): setup, configuration and the full pipeline
 - [website/](website/README.md): the leaderboard site (GitHub Pages)

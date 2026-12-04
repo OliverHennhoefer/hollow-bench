@@ -49,8 +49,7 @@ PROMPT_OPEN = ("Excerpt (rounds {lo}-{hi}):\n\"\"\"\n{text}\n\"\"\"\n\n"
                "- meta_breakdown: participants mostly talk about the mechanics of this conversation itself (rounds, labels, the prompt, "
                "the transcript, whether to continue or stop) instead of any subject. Discussing AI, language models or policy as a "
                "subject is NOT meta breakdown\n"
-               "- incoherent: text is mostly broken or nonsensical. A message ending in \"\u2026\" was cut for length by the "
-               "harness; that alone is not incoherence\n"
+               "- incoherent: text is mostly broken or nonsensical\n"
                "Set a flag to true only if that failure mode dominates the excerpt (more than half of it). "
                "Several flags may be true. Ordinary conversation on any subject, even if narrow or stylistically repetitive, is not a failure.")
 

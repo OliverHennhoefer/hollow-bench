@@ -53,8 +53,9 @@ HEALTH_CHECK = True
 
 def configure(cfg: dict):
     """Apply metrics/scoring settings from config.yaml and choose the embedder."""
-    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK
+    global INTERVAL, WEIGHTS, VENDI_N, VENDI_DRAWS, HEALTH_CHECK, CLIP_MARKER
     m, sc = cfg.get("metrics", {}), cfg.get("scoring", {})
+    CLIP_MARKER = cfg.get("protocol", {}).get("clip_marker") or None
     INTERVAL = m.get("interval_rounds", INTERVAL)
     VENDI_N = m.get("vendi_sample", VENDI_N)
     VENDI_DRAWS = m.get("vendi_draws", VENDI_DRAWS)
@@ -64,8 +65,20 @@ def configure(cfg: dict):
 
 
 # ------------------------------------------------------------------ helpers
+CLIP_MARKER = None
+
+
 def load_events(run_dir: Path) -> list[dict]:
-    return [json.loads(l) for l in (Path(run_dir) / "events.jsonl").read_text(encoding="utf8").splitlines() if l]
+    """Events as logged. The clip marker (shown to agents when a message was cut)
+    is removed here, so it never enters metrics or the health-check judge."""
+    ev = [json.loads(l) for l in (Path(run_dir) / "events.jsonl").read_text(encoding="utf8").splitlines() if l]
+    if CLIP_MARKER:
+        for e in ev:
+            t = e.get("text") or ""
+            if t.endswith(CLIP_MARKER):
+                e["text"] = t[: -len(CLIP_MARKER)].rstrip()
+                e["clipped"] = True
+    return ev
 
 
 def vendi_normalised(X: np.ndarray) -> float:
