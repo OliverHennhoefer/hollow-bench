@@ -205,10 +205,10 @@ export function turnEl(t) {
 /* ---------------- charts */
 const PANELS = [
   { k: "sub", t: "Substantive share", sub: "Share of messages the judge labels substantive, per 10 rounds. Below 50% the interval is not alive; after a wrap-up the run stops and counts as 0.", f: v => Math.round(v * 100) + "%", yMin: 0, yMax: 1, ref: { y: 0.5, label: "alive threshold" } },
-  { k: "drift", t: "Within-run drift", sub: "1 − cos(e_w, e_1). Distance from where the run started.", f: v => v.toFixed(2) },
-  { k: "vendi", t: "Utterance Vendi score", sub: "Effective number of distinct meanings per 30 utterances, ÷ 30.", f: v => v.toFixed(3) },
-  { k: "novelty", t: "Novelty", sub: "1 − cos(e_w, e_w−1). How far each interval moves from the last.", f: v => v.toFixed(3) },
-  { k: "echo", t: "Echo", sub: "Share of word trigrams already used earlier in the run. Illustrative, not scored.", f: v => Math.round(v * 100) + "%", yMin: 0, yMax: 1 },
+  { k: "drift", t: "Distance from the start", sub: "How far the conversation’s meaning has moved from its first 10 rounds (embedding distance, 0 = same subject).", f: v => v.toFixed(2) },
+  { k: "vendi", t: "Variety within an interval", sub: "How many different things the 30 messages of an interval say, as a share of 30 (Vendi score). Low means they all say the same thing.", f: v => v.toFixed(3) },
+  { k: "novelty", t: "Novelty", sub: "How far each interval’s meaning moves from the previous one. Near 0 means nothing new is being said.", f: v => v.toFixed(3) },
+  { k: "echo", t: "Repeated phrasing", sub: "Share of each interval’s wording (three-word phrases) that already appeared earlier in the conversation. Rises when participants repeat themselves, as in a wrap-up loop. Shown for context; it does not affect the ranking.", f: v => Math.round(v * 100) + "%", yMin: 0, yMax: 1 },
 ];
 
 function initCharts() {
