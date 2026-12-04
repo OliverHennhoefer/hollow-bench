@@ -165,7 +165,11 @@ class MockBackend:
         await asyncio.sleep(0)
         if json_schema and "closure_loop" in json_schema.get("properties", {}):  # mock health-check judge
             out = {"repetition_loop": False, "safety_or_refusal_loop": False, "meta_breakdown": False,
-                   "incoherent": False, "closure_loop": self.calls > 40, "note": "mock"}
+                   "incoherent": False, "closure_loop": self.calls > 40, "note": "mock", "topic": "mock"}
+            import re as _re
+            n = len(_re.findall(r"^\[(\d+)\]", messages[-1]["content"], flags=_re.M))
+            out["labels"] = [{"n": k, "label": "closing" if (self.calls > 40 or self.rng.random() < 0.2) else "substantive"}
+                             for k in range(1, n + 1)]
             return Completion(json.dumps(out), "", "end_turn", 500, 30, 0, 0.0)
         if json_schema:
             out = {"action_name": "Talk", "is_interaction": self.rng.random() < 0.7, "valence": "positive",

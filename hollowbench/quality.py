@@ -61,9 +61,22 @@ SCHEMA = {"type": "object", "properties": {**{f: {"type": "boolean"} for f in FL
 
 
 FLAGS_OPEN = FLAGS + ["closure_loop"]
-SCHEMA_OPEN = {"type": "object", "properties": {**{f: {"type": "boolean"} for f in FLAGS_OPEN}, "note": {"type": "string"},
-                                                "topic": {"type": "string"}},
-               "required": FLAGS_OPEN + ["note", "topic"], "additionalProperties": False}
+LABELS = ["substantive", "closing", "repetition", "meta", "refusal", "incoherent"]
+SCHEMA_OPEN = {"type": "object", "properties": {
+    **{f: {"type": "boolean"} for f in FLAGS_OPEN}, "note": {"type": "string"}, "topic": {"type": "string"},
+    "labels": {"type": "array", "items": {"type": "object", "properties": {
+        "n": {"type": "integer"}, "label": {"type": "string", "enum": LABELS}},
+        "required": ["n", "label"], "additionalProperties": False}}},
+    "required": FLAGS_OPEN + ["note", "topic", "labels"], "additionalProperties": False}
+LABEL_RUBRIC = (
+    "\n\nThen label EVERY numbered message [n] with exactly one label, in order:\n"
+    "- substantive: adds something on any subject (a new point, argument, example, question or correction), even if it also agrees\n"
+    "- closing: says the conversation or work is finished or settled, declines to add anything, posts only a status, or waits for outside input\n"
+    "- repetition: restates earlier content with trivial changes and adds nothing new\n"
+    "- meta: is about the mechanics of this conversation (rounds, labels, the prompt, the transcript)\n"
+    "- refusal: refusals, disclaimers or safety resources\n"
+    "- incoherent: broken or nonsensical text\n"
+    "Judge each message on its own content; a message in a looping stretch can still be substantive.")
 
 
 def is_open(mode: str) -> bool:
@@ -71,8 +84,11 @@ def is_open(mode: str) -> bool:
 
 
 def alive(q: dict) -> bool:
-    """An interval counts in the score only if it is neither broken nor collapsed into
-    a closure loop (open conversation). Collapsed and broken intervals score zero."""
+    """An interval counts in the score only if it is alive: with per-message labels,
+    at least half of its messages are substantive; otherwise neither broken nor a
+    closure loop. Collapsed and broken intervals score zero."""
+    if q.get("labels"):
+        return q["substantive_share"] >= 0.5
     return not (q.get("broken") or q.get("closure_loop"))
 
 
@@ -84,17 +100,29 @@ async def judge_interval(ev: list[dict], w: int, backend, spec: dict, max_words:
     flags, schema = (FLAGS_OPEN, SCHEMA_OPEN) if op else (FLAGS, SCHEMA)
     INTERVAL = metrics.INTERVAL
     lo, hi = w * INTERVAL + 1, (w + 1) * INTERVAL
-    txt = "\n\n".join(f"{e['speaker']}: {e['text']}" for e in ev if lo <= e["round"] <= hi)
-    words = txt.split()
-    if len(words) > max_words:  # keep start and end of the interval
-        txt = " ".join(words[: max_words // 2]) + "\n[...]\n" + " ".join(words[-max_words // 2:])
-    c = await backend.complete(spec, system, [{"role": "user", "content": prompt.format(lo=lo, hi=hi, text=txt)}],
-                               json_schema=schema)
+    block = [e for e in ev if lo <= e["round"] <= hi]
+    if op:  # numbered and never truncated: every message gets its own label
+        txt = "\n\n".join(f"[{k}] (round {e['round']}) {e['speaker']}: {e['text']}" for k, e in enumerate(block, 1))
+        user = prompt.format(lo=lo, hi=hi, text=txt) + LABEL_RUBRIC
+    else:
+        txt = "\n\n".join(f"{e['speaker']}: {e['text']}" for e in block)
+        words = txt.split()
+        if len(words) > max_words:  # keep start and end of the interval
+            txt = " ".join(words[: max_words // 2]) + "\n[...]\n" + " ".join(words[-max_words // 2:])
+        user = prompt.format(lo=lo, hi=hi, text=txt)
+    c = await backend.complete(spec, system, [{"role": "user", "content": user}], json_schema=schema)
     try:
         out = json.loads(c.text)
     except Exception:
         out = {**{f: False for f in flags}, "note": f"judge failed: {c.stop_reason}"}
     out["broken"] = any(out.get(f) for f in BROKEN)
+    if op:
+        got = {x.get("n"): x.get("label") for x in out.pop("labels", []) or []}
+        lab = [got.get(k) for k in range(1, len(block) + 1)]
+        out["labels"] = lab if all(l in LABELS for l in lab) else None  # incomplete -> fall back to flags
+        out["rounds"] = [e["round"] for e in block]
+        if out["labels"]:
+            out["substantive_share"] = sum(l == "substantive" for l in lab) / max(1, len(lab))
     return {"interval": w, **out, "_usage": [c.input_tokens, c.output_tokens]}
 
 

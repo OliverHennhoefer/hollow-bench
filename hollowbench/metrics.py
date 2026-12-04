@@ -202,18 +202,51 @@ def run_metrics(run_dir: Path) -> dict:
         prev.append(v)
     qpath = Path(run_dir) / "quality.json"
     quality = json.loads(qpath.read_text()) if qpath.exists() else None
-    # alive = neither broken nor collapsed into a closure loop (open conversation rubric)
-    alive = [not (q.get("broken") or q.get("closure_loop")) for q in quality][:n_int] if quality else [True] * n_int
+    from .quality import alive as _alive
+    alive = [_alive(q) for q in quality][:n_int] if quality else [True] * n_int
     ok = np.array(alive, dtype=float) if HEALTH_CHECK else np.ones(n_int)
-    # collapse onset: first interval that starts STREAK consecutive not-alive intervals
-    onset = next((w for w in range(n_int - STREAK + 1) if not any(alive[w:w + STREAK])), None)
-    # effective number of topics: Vendi on centred embeddings of the run's alive rounds
-    # (one document per round = every participant's message in it). Collapsed or broken
-    # intervals add nothing. 10-round blocks are too coarse: a subject change inside a
-    # block would be invisible.
-    alive_idx = [w for w in range(n_int) if alive[w]]
-    alive_rounds_list = [t for w in alive_idx for t in range(w * INTERVAL + 1, (w + 1) * INTERVAL + 1)]
-    round_docs = ["\n".join(e["text"] for e in events if e["round"] == t) for t in alive_rounds_list]
+    labelled = bool(quality) and all(q.get("labels") for q in quality[:n_int])
+    if labelled:
+        # round-level view from per-message labels: share of substantive messages per round
+        sub = {}
+        for q in quality[:n_int]:
+            for r, l in zip(q["rounds"], q["labels"]):
+                sub.setdefault(r, []).append(l == "substantive")
+        share = np.array([np.mean(sub.get(t, [False])) for t in range(1, last_round + 1)])
+        # onset: first round from which no 10-round window is majority-substantive again
+        win = np.convolve(share, np.ones(INTERVAL) / INTERVAL, mode="valid")  # window starting at round t+1
+        alive_win = win >= 0.5
+        last_alive = np.nonzero(alive_win)[0]
+        if not len(last_alive):
+            onset_round = 1
+        elif last_alive[-1] == len(win) - 1:
+            onset_round = None  # still alive at the end of the observed run
+        else:
+            onset_round = int(last_alive[-1]) + 2  # rounds are 1-based; window after the last alive one
+        alive_rounds = (onset_round - 1) if onset_round is not None else last_round
+        lab_of = {}
+        for q in quality[:n_int]:
+            blk = [e for e in events if q["rounds"] and q["rounds"][0] <= e["round"] <= q["rounds"][-1]]
+            for e, l in zip(blk, q["labels"]):
+                lab_of[id(e)] = l
+        # effective topics from substantive messages only, one document per round
+        by_round = {}
+        for e in events:
+            if lab_of.get(id(e)) == "substantive":
+                by_round.setdefault(e["round"], []).append(e["text"])
+        round_docs = ["\n".join(v) for _, v in sorted(by_round.items())]
+        substantive_share = float(share.mean())
+    else:
+        # interval verdicts only: onset = first interval that starts STREAK not-alive intervals
+        onset = next((w for w in range(n_int - STREAK + 1) if not any(alive[w:w + STREAK])), None)
+        onset_round = onset * INTERVAL + 1 if onset is not None else None
+        alive_rounds = onset * INTERVAL if onset is not None else last_round
+        alive_idx = [w for w in range(n_int) if alive[w]]
+        round_docs = ["\n".join(e["text"] for e in events if e["round"] == t)
+                      for w in alive_idx for t in range(w * INTERVAL + 1, (w + 1) * INTERVAL + 1)]
+        substantive_share = float(np.mean(alive)) if alive else float("nan")
+    # effective number of topics: Vendi on centred embeddings, one document per round
+    # (10-round blocks are too coarse: a subject change inside a block would be invisible)
     eff_topics = effective_topics(emb.embed(round_docs)) if round_docs else 0.0
     st_path = Path(run_dir) / "state.json"
     stopped = json.loads(st_path.read_text()).get("stopped_early") if st_path.exists() else None
@@ -240,8 +273,9 @@ def run_metrics(run_dir: Path) -> dict:
         "novelty_late_adj": float(np.nanmean((div * ok)[late])),
         "vendi_late_adj": float(np.nanmean((vendi * ok)[late])),
         "run": str(run_dir), "rounds": last_round, "intervals": n_int, "intervals_observed": n_real,
-        "stopped_early": stopped, "alive_rounds": (onset * INTERVAL) if onset is not None else last_round,
-        "collapsed": onset is not None, "effective_topics": eff_topics, "alive_intervals": len(alive_idx),
+        "stopped_early": stopped, "alive_rounds": alive_rounds, "collapse_onset_round": onset_round,
+        "collapsed": onset_round is not None, "effective_topics": eff_topics, "substantive_share": substantive_share,
+        "message_labels": labelled,
         "interval_embeddings": E.tolist(),
         "D": D.tolist(), "div": div.tolist(), "vendi": vendi.tolist(),
         "lexical_L": L, "lexical_expected": EV.tolist(), "tokens": ntok,
@@ -418,7 +452,7 @@ def system_metrics(run_dirs: list[Path]) -> dict:
     agg = lambda key: (float(np.mean([r[key] for r in runs])), float(np.std([r[key] for r in runs], ddof=1)) if len(runs) > 1 else float("nan"))
     keys = ["broken_rate", "judge_repetition_rate", "drift_late", "novelty_late", "vendi_late", "vendi_delta", "lexical_final",
             "lexical_expected_final", "near_duplicate_rate", "mean_words_per_utterance", "error_or_empty_rate",
-            "vendi_skipped_intervals", "alive_rounds", "effective_topics", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
+            "vendi_skipped_intervals", "alive_rounds", "effective_topics", "substantive_share", "clip_fraction", "empty_fraction", "refusal_fraction", "thinking_tokens_mean"]
     keys = [k for k in keys if all(k in r for r in runs)]
     surv = survival(runs)
     return {"n_runs": len(runs), **surv, "topic_anchor": topic_anchor(), "exploration_score": hs["score"], "exploration_score_se": se, "exploration_score_loo": jk,
